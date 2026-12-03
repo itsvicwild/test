@@ -1,0 +1,2082 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#141218">
+  <title>Клинико-психологическое исследование</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f3fb;
+      --surface: #fffbff;
+      --surface-2: #f0ecf5;
+      --surface-3: #e8e1ef;
+      --ink: #1d1b20;
+      --muted: #625d67;
+      --primary: #62518a;
+      --primary-dark: #4b3b70;
+      --on-primary: #fff;
+      --outline: #817987;
+      --success-bg: #d9f3df;
+      --success-ink: #14532d;
+      --error-bg: #ffdad6;
+      --error-ink: #93000a;
+      --shadow: 0 8px 26px rgba(37, 29, 48, .08);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 16px;
+    }
+    * { box-sizing: border-box; }
+    /* Prevent accidental text highlighting while interacting with the experiment. */
+    html, body, body * {
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    /* Keep the participant code field editable and allow normal cursor/selection behavior there. */
+    input[type="text"], input[type="search"], textarea {
+      -webkit-user-select: text;
+      user-select: text;
+      -webkit-touch-callout: default;
+    }
+    html { min-height: 100%; background: var(--bg); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 15% 0%, #eee8f8 0, transparent 38%), var(--bg);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+    .shell { width: min(100% - 32px, 980px); margin: 0 auto; padding: 26px 0 48px; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:22px; }
+    .brand { display:flex; align-items:center; gap:12px; min-width:0; }
+    .brand-mark { width:42px; height:42px; border-radius:15px; display:grid; place-items:center; background:#e8def8; color:var(--primary-dark); font-size:21px; font-weight:800; }
+    .brand-name { font-size:14px; font-weight:750; letter-spacing:.01em; }
+    .brand-sub { margin-top:2px; color:var(--muted); font-size:12px; }
+    .prototype-tag { border:1px solid #d6cde3; background:rgba(255,251,255,.72); color:var(--primary-dark); border-radius:999px; padding:7px 11px; font-size:11px; font-weight:750; letter-spacing:.07em; white-space:nowrap; }
+    main { min-height: 60vh; }
+    .panel { background:var(--surface); border:1px solid rgba(98,81,138,.12); border-radius:var(--radius-xl); box-shadow:var(--shadow); padding:clamp(22px, 5vw, 42px); }
+    .narrow { max-width:650px; margin:34px auto 0; }
+    .eyebrow { color:var(--primary); font-size:12px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; margin-bottom:12px; }
+    h1 { margin:0; font-size:clamp(29px, 5vw, 43px); line-height:1.12; letter-spacing:-.04em; font-weight:760; }
+    h2 { margin:0; font-size:clamp(23px, 3.5vw, 31px); letter-spacing:-.03em; line-height:1.2; }
+    p { color:var(--muted); line-height:1.65; }
+    .lead { font-size:16px; max-width:560px; margin:16px 0 26px; }
+    .field-label { display:block; font-size:13px; font-weight:700; margin:0 0 9px; }
+    .text-input { width:100%; min-height:56px; padding:0 17px; border:1.5px solid #c9c1d1; border-radius:16px; background:#fff; color:var(--ink); outline:none; transition:border .16s, box-shadow .16s; }
+    .text-input:focus { border-color:var(--primary); box-shadow:0 0 0 4px rgba(98,81,138,.13); }
+    .hint { margin:9px 0 0; font-size:12px; }
+    .btn { min-height:50px; border:0; border-radius:999px; padding:0 23px; display:inline-flex; align-items:center; justify-content:center; gap:9px; cursor:pointer; font-weight:750; transition:transform .12s, background .15s, box-shadow .15s; }
+    .btn:active { transform:scale(.985); }
+    .btn:disabled { opacity:.42; cursor:not-allowed; transform:none; }
+    .btn-primary { background:var(--primary); color:var(--on-primary); box-shadow:0 3px 8px rgba(75,59,112,.18); }
+    .btn-primary:hover:not(:disabled) { background:var(--primary-dark); }
+    .btn-tonal { color:var(--primary-dark); background:#eee7f7; }
+    .btn-outline { background:transparent; color:var(--primary-dark); border:1px solid #c9bfd8; }
+    .actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:25px; }
+    .notice { margin-top:18px; border-radius:16px; padding:14px 16px; background:#f0ecf5; color:#4e4658; font-size:13px; line-height:1.5; }
+    .notice.warning { background:#fff0d6; color:#694600; }
+    .notice.error { background:#ffdad6; color:#7f0008; }
+    .notice.success { background:#d9f3df; color:#14532d; }
+    .instruction-list { margin:20px 0 0; padding-left:22px; color:#4d4852; line-height:1.7; }
+    .instruction-list li { margin:8px 0; }
+    .read-check { margin-top:24px; padding:14px 16px; display:flex; align-items:flex-start; gap:12px; background:#f3eff8; border-radius:16px; color:#37323d; font-size:14px; line-height:1.5; }
+    .read-check input { width:19px; height:19px; accent-color:var(--primary); flex:0 0 auto; margin:1px 0 0; }
+    .task-head { display:flex; justify-content:space-between; align-items:flex-start; gap:18px; margin-bottom:22px; }
+    .task-meta { color:var(--muted); font-size:13px; margin-top:8px; }
+    .progress-wrap { min-width:150px; text-align:right; }
+    .progress-label { color:var(--muted); font-size:12px; font-weight:650; }
+    .progress-track { height:7px; background:#e9e3ef; border-radius:99px; overflow:hidden; margin-top:9px; }
+    .progress-bar { height:100%; background:var(--primary); border-radius:99px; width:0; transition:width .2s; }
+    .reference-area { border-radius:22px; background:#f2eff6; padding:18px; }
+    .section-label { font-size:12px; font-weight:800; color:#6b6472; letter-spacing:.07em; text-transform:uppercase; margin:0 0 13px; }
+    .reference-grid { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:12px; }
+    .reference-choice { min-width:0; border:0; padding:0; background:transparent; cursor:pointer; border-radius:17px; text-align:center; }
+    .reference-choice:focus-visible { outline:3px solid #907cb9; outline-offset:4px; }
+    .playing-card { background:#fff; border:1px solid #e8e4eb; border-radius:15px; min-height:145px; display:flex; align-items:center; justify-content:center; padding:10px; box-shadow:0 4px 12px rgba(28,24,34,.09); transition:transform .14s, box-shadow .14s, border-color .14s; }
+    .reference-choice:hover .playing-card { transform:translateY(-3px); box-shadow:0 8px 17px rgba(28,24,34,.12); border-color:#b9a9d2; }
+    .reference-choice:active .playing-card { transform:scale(.98); }
+    .card-caption { font-size:12px; font-weight:750; color:#615b68; margin-top:9px; }
+    .target-area { margin-top:24px; display:grid; grid-template-columns:minmax(0, 1fr) minmax(220px, .75fr); align-items:center; gap:18px; }
+    .target-card { min-height:188px; display:grid; place-items:center; background:#f7f4fa; border:1px dashed #c9bfd5; border-radius:22px; padding:18px; }
+    .target-card .playing-card { width:min(100%, 220px); min-height:160px; }
+    .target-note { color:var(--muted); font-size:14px; line-height:1.6; }
+    .target-note strong { color:var(--ink); display:block; font-size:16px; margin-bottom:6px; }
+    .subtle { color:var(--muted); font-size:12px; }
+    .feedback-screen { min-height:55vh; display:grid; place-items:center; }
+    .feedback-card { width:min(100%, 520px); text-align:center; padding:48px 24px; border-radius:28px; box-shadow:var(--shadow); }
+    .feedback-card.correct { background:var(--success-bg); color:var(--success-ink); }
+    .feedback-card.incorrect { background:var(--error-bg); color:var(--error-ink); }
+    .feedback-word { font-size:clamp(35px, 8vw, 58px); font-weight:900; letter-spacing:.02em; }
+    .feedback-sub { font-size:13px; opacity:.78; margin-top:9px; }
+    .finish-icon { width:62px; height:62px; border-radius:22px; display:grid; place-items:center; background:#e5f3e7; color:#1e6335; font-size:30px; margin-bottom:20px; }
+    .metric-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-top:24px; }
+    .metric { background:#f3eff8; border-radius:16px; padding:15px; }
+    .metric-value { font-size:25px; font-weight:800; letter-spacing:-.03em; }
+    .metric-label { margin-top:4px; color:var(--muted); font-size:11px; line-height:1.4; }
+    .report-heading { margin-top:28px; font-size:15px; font-weight:800; }
+    .dev-tools { margin:0 0 20px; padding:14px 16px; border:1px dashed #b9a9d2; border-radius:17px; background:#f7f3fb; display:flex; align-items:center; justify-content:space-between; gap:14px; }
+    .dev-tools-copy { min-width:0; }
+    .dev-tools-title { font-size:13px; font-weight:800; color:var(--primary-dark); }
+    .dev-tools-note { margin-top:4px; color:var(--muted); font-size:11px; line-height:1.45; }
+    .dev-tools .btn { flex:0 0 auto; min-height:42px; padding:0 16px; font-size:12px; }
+    .footer { margin-top:25px; text-align:center; color:#817a88; font-size:11px; }
+    .hidden { display:none !important; }
+    @media (max-width:680px) {
+      .shell { width:min(100% - 22px, 980px); padding-top:16px; }
+      .topbar { margin-bottom:13px; }
+      .brand-mark { width:38px; height:38px; border-radius:13px; }
+      .prototype-tag { font-size:9px; padding:6px 8px; }
+      .panel { border-radius:23px; }
+      .narrow { margin-top:17px; }
+      .task-head { display:block; }
+      .progress-wrap { margin-top:15px; text-align:left; }
+      .reference-area { padding:12px; }
+      .reference-grid { gap:8px; }
+      .playing-card { min-height:112px; padding:5px; border-radius:12px; }
+      .reference-choice .playing-card svg { max-height:96px; }
+      .card-caption { font-size:10px; }
+      .target-area { grid-template-columns:1fr; gap:10px; }
+      .target-card { min-height:155px; }
+      .target-card .playing-card { min-height:130px; }
+      .target-note { text-align:center; }
+      .actions .btn { flex:1 1 100%; }
+      .dev-tools { display:block; }
+      .dev-tools .btn { width:100%; margin-top:12px; }
+      .metric-grid { grid-template-columns:repeat(2, 1fr); }
+    }
+    @media (max-width:480px) {
+      .reference-grid { grid-template-columns:repeat(2, minmax(0,1fr)); }
+      .playing-card { min-height:116px; }
+    }
+    .topbar-actions { display:flex; align-items:center; justify-content:flex-end; gap:10px; }
+    .theme-toggle {
+      min-height:38px; padding:0 13px; border:1px solid #d6cde3; border-radius:999px;
+      display:inline-flex; align-items:center; justify-content:center; gap:8px;
+      background:rgba(255,251,255,.82); color:var(--primary-dark); font-size:12px; font-weight:750;
+      cursor:pointer; white-space:nowrap; transition:background .15s, border-color .15s, transform .12s;
+    }
+    .theme-toggle:hover { background:#eee7f7; }
+    .theme-toggle:active { transform:scale(.98); }
+    .theme-toggle:focus-visible { outline:3px solid var(--primary); outline-offset:3px; }
+    .theme-icon { font-size:16px; line-height:1; }
+
+    :root[data-theme="dark"] {
+      color-scheme:dark;
+      --bg:#141218;
+      --surface:#211e26;
+      --surface-2:#2b2631;
+      --surface-3:#37313f;
+      --ink:#f3eef7;
+      --muted:#c0b8c9;
+      --primary:#cbb8f2;
+      --primary-dark:#e1d4ff;
+      --on-primary:#30243f;
+      --outline:#a99fb2;
+      --success-bg:#173b2b;
+      --success-ink:#b8efc9;
+      --error-bg:#4a2227;
+      --error-ink:#ffc2c4;
+      --shadow:0 12px 34px rgba(0,0,0,.28);
+    }
+    :root[data-theme="dark"] body {
+      background:radial-gradient(circle at 15% 0%, #282134 0, transparent 40%), var(--bg);
+    }
+    :root[data-theme="dark"] .brand-mark { background:#392e4b; color:#e1d4ff; }
+    :root[data-theme="dark"] .prototype-tag,
+    :root[data-theme="dark"] .theme-toggle { background:#292431; border-color:#51485e; color:#e1d4ff; }
+    :root[data-theme="dark"] .theme-toggle:hover { background:#383044; }
+    :root[data-theme="dark"] .panel { border-color:rgba(203,184,242,.16); }
+    :root[data-theme="dark"] .text-input { background:#2b2631; border-color:#62596c; color:var(--ink); }
+    :root[data-theme="dark"] .text-input::placeholder { color:#a59bac; }
+    :root[data-theme="dark"] .btn-tonal { color:#e1d4ff; background:#393047; }
+    :root[data-theme="dark"] .btn-outline { color:#e1d4ff; border-color:#62596c; }
+    :root[data-theme="dark"] .notice { background:#302a38; color:#ded6e6; }
+    :root[data-theme="dark"] .notice.warning { background:#49371f; color:#ffe0a6; }
+    :root[data-theme="dark"] .notice.error { background:#4a2227; color:#ffc2c4; }
+    :root[data-theme="dark"] .notice.success { background:#173b2b; color:#b8efc9; }
+    :root[data-theme="dark"] .instruction-list { color:#d5cedd; }
+    :root[data-theme="dark"] .read-check { background:#302a38; color:#e8e1ed; }
+    :root[data-theme="dark"] .progress-track { background:#403849; }
+    :root[data-theme="dark"] .reference-area { background:#302a38; }
+    :root[data-theme="dark"] .section-label { color:#c6bbd1; }
+    :root[data-theme="dark"] .playing-card {
+      background:#fff !important;
+      color:#1d1b20;
+      border-color:#e8e4eb;
+      box-shadow:0 5px 16px rgba(0,0,0,.28);
+    }
+    :root[data-theme="dark"] .reference-choice:hover .playing-card { border-color:#c5b4e8; }
+    :root[data-theme="dark"] .card-caption { color:#d2c9dc; }
+    :root[data-theme="dark"] .target-card { background:#2b2631; border-color:#62596c; }
+    :root[data-theme="dark"] .metric { background:#302a38; }
+    :root[data-theme="dark"] .dev-tools { background:#292431; border-color:#625573; }
+    :root[data-theme="dark"] .dev-tools-title { color:#e1d4ff; }
+    :root[data-theme="dark"] .footer { color:#aaa0b3; }
+    :root[data-theme="dark"] .finish-icon { background:#1b3d2c; color:#b8efc9; }
+    @media (max-width:680px) {
+      .topbar-actions { gap:7px; }
+      .theme-toggle { min-height:36px; padding:0 10px; font-size:11px; }
+    }
+    @media (max-width:480px) {
+      .topbar-actions { gap:6px; }
+      .theme-toggle { padding:0 9px; }
+      .theme-toggle-label { display:none; }
+    }
+    /* Compact experiment view: the complete sorting task stays inside the viewport. */
+    body.experiment-active {
+      position:fixed;
+      inset:0;
+      width:100%;
+      height:100vh;
+      height:100dvh;
+      min-height:0;
+      overflow:hidden;
+      overscroll-behavior:none;
+    }
+    body.experiment-active .shell {
+      width:min(calc(100% - 24px), 1100px);
+      height:100%;
+      min-height:0;
+      margin:0 auto;
+      padding:max(7px, env(safe-area-inset-top)) 0 max(7px, env(safe-area-inset-bottom));
+      display:flex;
+      flex-direction:column;
+      gap:7px;
+      overflow:hidden;
+    }
+    body.experiment-active .topbar {
+      flex:0 0 34px;
+      min-height:34px;
+      margin:0;
+      gap:8px;
+    }
+    body.experiment-active .brand-mark,
+    body.experiment-active .brand-sub,
+    body.experiment-active .prototype-tag,
+    body.experiment-active .footer { display:none !important; }
+    body.experiment-active .brand-name { font-size:12px; }
+    body.experiment-active .theme-toggle { min-height:32px; }
+    body.experiment-active main {
+      flex:1 1 auto;
+      min-height:0;
+      overflow:hidden;
+      display:flex;
+    }
+    body.experiment-active #app {
+      width:100%;
+      min-height:0;
+      overflow:hidden;
+      display:flex;
+    }
+    body.experiment-active .testing-panel {
+      width:100%;
+      height:100%;
+      min-height:0;
+      flex:1 1 auto;
+      padding:clamp(7px, 1.25vh, 14px);
+      border-radius:20px;
+      display:flex;
+      flex-direction:column;
+      gap:clamp(6px, .9vh, 10px);
+      overflow:hidden;
+    }
+    .compact-task-head {
+      flex:0 0 auto;
+      display:grid;
+      grid-template-columns:minmax(0, 1fr) auto;
+      align-items:center;
+      column-gap:10px;
+      row-gap:6px;
+      margin:0;
+    }
+    .compact-task-head .progress-label {
+      color:var(--muted);
+      font-size:12px;
+      font-weight:750;
+      text-align:left;
+    }
+    .compact-task-head .progress-track {
+      grid-column:1 / -1;
+      height:4px;
+      margin:0;
+    }
+    .random-answers-btn {
+      min-height:32px !important;
+      padding:0 12px !important;
+      font-size:11px !important;
+      white-space:nowrap;
+    }
+    .compact-reference-area {
+      min-height:0;
+      flex:1 1 auto;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:clamp(6px, .9vh, 11px);
+      border-radius:17px;
+    }
+    .compact-reference-area .section-label,
+    .compact-reference-area .card-caption,
+    .compact-target-area .section-label { display:none !important; }
+    .compact-reference-area .reference-grid {
+      width:100%;
+      grid-template-columns:repeat(4, minmax(0, 1fr));
+      align-items:center;
+      gap:clamp(4px, .8vw, 12px);
+    }
+    .compact-reference-area .reference-choice { min-width:0; }
+    .compact-reference-area .playing-card {
+      width:100%;
+      height:clamp(62px, 15vh, 132px);
+      min-height:0;
+      padding:3px;
+      border-radius:12px;
+    }
+    .compact-reference-area .playing-card svg {
+      width:100%;
+      height:100% !important;
+      max-height:100%;
+    }
+    .compact-target-area {
+      flex:0 0 auto;
+      margin:0;
+      display:grid;
+      grid-template-columns:minmax(112px, 190px) minmax(0, 1fr);
+      align-items:center;
+      gap:clamp(8px, 1.5vw, 18px);
+    }
+    .compact-target-area .target-card {
+      min-height:clamp(76px, 16vh, 142px);
+      height:clamp(76px, 16vh, 142px);
+      padding:3px;
+      border-radius:15px;
+    }
+    .compact-target-area .target-card .playing-card {
+      width:100%;
+      height:100%;
+      min-height:0;
+      padding:0;
+      border:0;
+      box-shadow:none;
+      background:#fff !important;
+    }
+    .compact-target-area .target-card .playing-card svg {
+      width:100%;
+      height:100% !important;
+      max-height:100%;
+    }
+    .compact-target-area .target-note {
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.35;
+      text-align:left;
+    }
+    .compact-target-area .target-note strong {
+      display:block;
+      color:var(--ink);
+      font-size:14px;
+      line-height:1.35;
+      margin:0;
+    }
+    body.experiment-active .feedback-screen {
+      width:100%;
+      height:100%;
+      min-height:0;
+      flex:1 1 auto;
+    }
+    body.experiment-active .feedback-card {
+      padding:clamp(26px, 6vh, 48px) 20px;
+    }
+    @media (max-width:680px) {
+      body.experiment-active .shell { width:calc(100% - 16px); padding:max(5px, env(safe-area-inset-top)) 0 max(5px, env(safe-area-inset-bottom)); gap:5px; }
+      body.experiment-active .topbar { flex-basis:31px; min-height:31px; }
+      body.experiment-active .brand-name { font-size:11px; }
+      body.experiment-active .theme-toggle { min-height:30px; }
+      body.experiment-active .testing-panel { padding:7px; border-radius:17px; gap:6px; }
+      .compact-task-head .progress-label { font-size:11px; }
+      .random-answers-btn { min-height:29px !important; padding:0 9px !important; font-size:10px !important; }
+      .compact-reference-area { padding:5px; }
+      .compact-reference-area .reference-grid { gap:5px; }
+      .compact-reference-area .playing-card { height:clamp(60px, 13vh, 105px); padding:2px; border-radius:10px; }
+      .compact-target-area { grid-template-columns:minmax(92px, .42fr) minmax(0, 1fr); gap:8px; }
+      .compact-target-area .target-card { height:clamp(72px, 15vh, 112px); min-height:0; }
+      .compact-target-area .target-note { font-size:12px; }
+      .compact-target-area .target-note strong { font-size:13px; }
+    }
+    @media (max-height:450px) {
+      body.experiment-active .shell { padding:max(3px, env(safe-area-inset-top)) 0 max(3px, env(safe-area-inset-bottom)); gap:3px; }
+      body.experiment-active .topbar { flex-basis:27px; min-height:27px; }
+      body.experiment-active .testing-panel { padding:5px; gap:4px; }
+      .compact-task-head { row-gap:4px; }
+      .random-answers-btn { min-height:26px !important; }
+      .compact-reference-area { padding:4px; }
+      .compact-reference-area .playing-card { height:clamp(52px, 17vh, 72px); }
+      .compact-target-area { grid-template-columns: minmax(78px, .35fr) minmax(0, 1fr); }
+      .compact-target-area .target-card { height:clamp(60px, 20vh, 82px); }
+      .compact-target-area .target-note,
+      .compact-target-area .target-note strong { font-size:11px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition:none !important; animation:none !important; } }
+
+    /* Dark Material You palette requested by the researcher. */
+    :root {
+      color-scheme: dark;
+      --bg: #141218;
+      --surface: #211e26;
+      --surface-2: #2b2631;
+      --surface-3: #37313f;
+      --ink: #f3eef7;
+      --muted: #c0b8c9;
+      --primary: #cbb8f2;
+      --primary-dark: #e1d4ff;
+      --on-primary: #30243f;
+      --outline: #a99fb2;
+      --shadow: 0 12px 34px rgba(0,0,0,.28);
+    }
+    html, body { background:var(--bg) !important; }
+    body {
+      background:radial-gradient(circle at 15% 0%, #282134 0, transparent 40%), var(--bg) !important;
+      color:var(--ink);
+    }
+    /* Material You surfaces are used on instructions and reports. The active
+       experiment canvas itself stays open and uncluttered around the stimuli. */
+    .panel {
+      background:var(--surface) !important;
+      border:1px solid rgba(203,184,242,.16) !important;
+      box-shadow:var(--shadow) !important;
+    }
+    body.experiment-active .testing-panel {
+      background:transparent !important;
+      border:0 !important;
+      box-shadow:none !important;
+    }
+    .reference-area, .compact-reference-area,
+    .target-card, .compact-target-area {
+      background:transparent !important;
+      border:0 !important;
+      box-shadow:none !important;
+    }
+    .reference-area { padding:0; }
+    .playing-card {
+      background:#fff !important;
+      color:#1d1b20 !important;
+      border:1px solid #e8e4eb !important;
+      box-shadow:0 5px 16px rgba(0,0,0,.28) !important;
+    }
+    .target-card .playing-card { background:#fff !important; }
+    .compact-reference-area {
+      flex:0 0 auto;
+      min-height:0;
+      padding:0;
+      justify-content:center;
+    }
+    .compact-reference-area .reference-grid {
+      width:100%;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      gap:clamp(6px, 1.5vw, 16px);
+    }
+    .compact-reference-area .reference-choice {
+      flex:0 1 clamp(62px, 11.5vw, 124px);
+      width:clamp(62px, 11.5vw, 124px);
+      max-width:clamp(62px, 11.5vw, 124px);
+    }
+    .compact-reference-area .playing-card {
+      width:100%;
+      height:clamp(68px, 14vh, 124px);
+      min-height:0;
+      padding:2px;
+      border-radius:10px;
+    }
+    .compact-target-area {
+      flex:1 1 auto;
+      min-height:0;
+      margin:0;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+    }
+    .compact-target-area .target-label {
+      display:block !important;
+      color:#bdbdbd;
+      font-size:11px;
+      line-height:1.2;
+      font-weight:700;
+      letter-spacing:.04em;
+      margin:0;
+    }
+    .compact-target-area .target-card {
+      width:clamp(93px, 17.25vw, 186px);
+      height:clamp(102px, 21vh, 186px);
+      min-height:0;
+      padding:0;
+      border-radius:14px;
+      display:grid;
+      place-items:center;
+    }
+    .compact-target-area .target-card .playing-card {
+      width:100%;
+      height:100%;
+      min-height:0;
+      padding:2px;
+      border-radius:14px;
+      border:1px solid #e8e4eb !important;
+      background:#fff !important;
+      box-shadow:0 8px 24px rgba(0,0,0,.32) !important;
+    }
+    .compact-target-area .target-card .playing-card svg {
+      width:100%;
+      height:100% !important;
+      max-height:100%;
+    }
+    :root[data-theme="dark"] .section-label,
+    :root[data-theme="dark"] .progress-label { color:#bdbdbd; }
+    :root[data-theme="dark"] .feedback-card.correct { background:#173b2b; color:#b8efc9; }
+    :root[data-theme="dark"] .feedback-card.incorrect { background:#4a2227; color:#ffc2c4; }
+    :root[data-theme="dark"] .notice { background:#302a38; color:#ded6e6; }
+    :root[data-theme="dark"] .notice.warning { background:#49371f; color:#ffe0a6; }
+    :root[data-theme="dark"] .notice.error { background:#4a2227; color:#ffc2c4; }
+    :root[data-theme="dark"] .notice.success { background:#173b2b; color:#b8efc9; }
+    :root[data-theme="dark"] .metric { background:#302a38; }
+    :root[data-theme="dark"] .read-check { background:#302a38; color:#eee8f5; }
+    :root[data-theme="dark"] .text-input { background:#2b2631; border-color:#62596c; color:#f3eef7; }
+    :root[data-theme="dark"] .btn-outline { color:#e1d4ff; border-color:#62596c; }
+    :root[data-theme="dark"] .btn-tonal { color:#e1d4ff; background:#393047; }
+    @media (max-width:680px) {
+      .compact-reference-area .reference-grid { gap:clamp(5px, 1.5vw, 9px); }
+      .compact-reference-area .reference-choice {
+        flex:0 1 clamp(62px, 17vw, 90px);
+        width:clamp(62px, 17vw, 90px);
+        max-width:clamp(62px, 17vw, 90px);
+      }
+      .compact-reference-area .playing-card { height:clamp(66px, 14vh, 105px); }
+      .compact-target-area .target-card {
+        width:clamp(93px, 25.5vw, 135px);
+        height:clamp(102px, 21vh, 158px);
+      }
+    }
+    @media (max-height:450px) {
+      .compact-reference-area .playing-card { height:clamp(48px, 14vh, 70px); }
+      .compact-target-area .target-card {
+        width:clamp(72px, 17.25vw, 105px);
+        height:clamp(72px, 21vh, 105px);
+      }
+      .compact-target-area { gap:3px; }
+      .compact-target-area .target-label { font-size:9px; }
+    }
+
+
+    /* Beads Task: compact dark Material You experiment layout. */
+    body.experiment-active .beads-panel {
+      width:100%; height:100%; min-height:0; flex:1 1 auto;
+      padding:clamp(5px, 1vh, 12px); display:flex; flex-direction:column;
+      gap:clamp(4px, .75vh, 9px); overflow:hidden; background:transparent;
+    }
+    .beads-head { flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .beads-progress { color:#f2f2f2; font-size:12px; font-weight:800; }
+    .beads-ratio { color:#bdbdbd; font-size:11px; font-weight:650; }
+    .beads-progress-track { flex:1 1 auto; height:4px; background:#403849; border-radius:99px; overflow:hidden; }
+    .beads-progress-bar { height:100%; width:0; background:#d6c6ff; border-radius:99px; }
+    .beads-jars { flex:0 1 auto; min-height:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(8px,2vw,24px); align-items:center; justify-items:center; }
+    .jar-panel { min-width:0; width:100%; max-width:230px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; }
+    .jar-name { color:#f5f5f5; font-size:12px; font-weight:850; letter-spacing:.06em; }
+    .jar-ratio { color:#c6c6c6; font-size:10px; line-height:1.25; text-align:center; min-height:13px; }
+    .jar-visual { display:block; width:100%; height:clamp(100px,20vh,170px); max-width:190px; overflow:visible; }
+    .jar-visual path.jar-outline { transition:d .18s ease; }
+    .beads-stimulus { flex:0 0 auto; min-height:47px; display:flex; justify-content:center; align-items:center; gap:12px; }
+    .bead-current { width:42px; height:42px; flex:0 0 42px; border-radius:50%; box-shadow:inset -5px -7px 10px rgba(0,0,0,.2), inset 3px 3px 6px rgba(255,255,255,.45), 0 4px 14px rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.28); }
+    .bead-color-name { color:#f7f7f7; font-size:14px; font-weight:800; }
+    .beads-history { flex:0 0 auto; min-height:22px; display:flex; align-items:center; justify-content:center; gap:clamp(3px,.8vw,7px); flex-wrap:nowrap; overflow:hidden; }
+    .bead-history-dot { flex:0 0 auto; width:clamp(10px,2.1vw,15px); height:clamp(10px,2.1vw,15px); border-radius:50%; border:1px solid rgba(255,255,255,.22); box-shadow:inset -2px -2px 4px rgba(0,0,0,.2); }
+    .beads-confidence { flex:0 0 auto; width:min(100%,660px); margin:0 auto; }
+    .beads-confidence-label { display:block; color:#f2f2f2; text-align:center; font-size:12px; font-weight:700; line-height:1.25; margin-bottom:5px; }
+    .beads-slider-row { display:flex; align-items:center; gap:10px; }
+    .beads-slider { flex:1 1 auto; width:100%; accent-color:#d6c6ff; cursor:pointer; }
+    .beads-confidence-value { color:#fff; font-size:14px; font-weight:850; min-width:43px; text-align:right; font-variant-numeric:tabular-nums; }
+    .beads-confirm { display:flex; justify-content:center; margin-top:5px; }
+    .beads-confirm .btn { min-height:38px; padding:0 24px; font-size:12px; }
+    .beads-confirmed { color:#e4e4e4; text-align:center; font-size:12px; font-weight:700; }
+    .beads-actions { flex:0 0 auto; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; width:min(100%,760px); margin:0 auto; }
+    .beads-actions .btn { min-height:43px; padding:0 10px; font-size:12px; }
+    .beads-continue { grid-column:1 / -1; }
+    .beads-start { display:flex; justify-content:center; }
+    .beads-start .btn { min-height:46px; min-width:min(100%,300px); }
+    .beads-transition { width:100%; height:100%; display:grid; place-items:center; color:#f5f5f5; font-size:19px; font-weight:800; }
+    .beads-series-done { color:#f2f2f2; font-size:12px; text-align:center; }
+    .training-tag { color:#d5c7f5; font-size:10px; font-weight:800; letter-spacing:.06em; }
+    @media (max-width:680px) {
+      body.experiment-active .beads-panel { padding:4px 2px; gap:4px; }
+      .beads-head { gap:7px; }
+      .beads-progress { font-size:11px; }
+      .beads-ratio { font-size:10px; }
+      .beads-jars { gap:4px; }
+      .jar-panel { max-width:180px; }
+      .jar-name { font-size:11px; }
+      .jar-ratio { font-size:9px; }
+      .jar-visual { height:clamp(86px,17vh,132px); max-width:150px; }
+      .beads-stimulus { min-height:39px; gap:9px; }
+      .bead-current { width:34px; height:34px; flex-basis:34px; }
+      .bead-color-name { font-size:12px; }
+      .beads-history { min-height:17px; }
+      .bead-history-dot { width:clamp(9px,2.5vw,12px); height:clamp(9px,2.5vw,12px); }
+      .beads-confidence-label { font-size:11px; margin-bottom:2px; }
+      .beads-confirm { margin-top:2px; }
+      .beads-confirm .btn { min-height:34px; }
+      .beads-actions .btn { min-height:40px; font-size:11px; }
+    }
+    @media (max-height:560px) {
+      .jar-visual { height:clamp(72px,15vh,100px); }
+      .beads-stimulus { min-height:32px; }
+      .bead-current { width:29px; height:29px; flex-basis:29px; }
+      .beads-confidence-label { margin-bottom:0; }
+      .beads-confirm .btn { min-height:30px; }
+      .beads-actions .btn { min-height:34px; }
+    }
+    .beads-instruction-list { color:#dedede; line-height:1.55; padding-left:20px; }
+    .beads-instruction-list li { margin:7px 0; }
+    .beads-summary-table { width:100%; border-collapse:collapse; margin-top:18px; font-size:12px; }
+    .beads-summary-table th,.beads-summary-table td { padding:9px 7px; border-bottom:1px solid #51485e; text-align:left; }
+    .beads-summary-table th { color:#bdbdbd; font-weight:700; }
+    .beads-summary-table td { color:#f3f3f3; font-variant-numeric:tabular-nums; }
+
+
+    /* Large, space-filling responsive layout: keep every experiment control readable. */
+    body:not(.experiment-active) .shell {
+      width:min(calc(100% - clamp(24px, 5vw, 88px)), 1380px);
+      padding:clamp(22px, 3vw, 44px) 0 clamp(30px, 4vw, 60px);
+    }
+    body:not(.experiment-active) .topbar { margin-bottom:clamp(18px, 3vh, 34px); }
+    .brand-mark { width:54px; height:54px; border-radius:19px; font-size:27px; }
+    .brand-name { font-size:clamp(16px, 1.35vw, 20px); }
+    .brand-sub { font-size:14px; }
+    .narrow { width:min(100%, 920px); max-width:920px; margin:clamp(20px, 5vh, 64px) auto 0; }
+    .panel { padding:clamp(28px, 4vw, 64px); border-radius:32px; }
+    .eyebrow { font-size:14px; margin-bottom:16px; }
+    h1 { font-size:clamp(38px, 5vw, 64px); line-height:1.08; }
+    h2 { font-size:clamp(30px, 3.7vw, 48px); line-height:1.12; }
+    p { font-size:clamp(17px, 1.35vw, 20px); line-height:1.65; }
+    .lead { max-width:780px; font-size:clamp(19px, 1.7vw, 23px); margin:20px 0 32px; }
+    .field-label { font-size:17px; margin-bottom:12px; }
+    .text-input { min-height:70px; padding:0 22px; border-radius:19px; font-size:19px; }
+    .hint { font-size:14px; }
+    .btn { min-height:60px; padding:0 30px; gap:11px; font-size:17px; }
+    .actions { gap:16px; margin-top:30px; }
+    .notice { padding:18px 20px; font-size:15px; line-height:1.6; }
+    .instruction-list { margin-top:24px; padding-left:28px; font-size:18px; line-height:1.75; }
+    .instruction-list li { margin:11px 0; }
+    .read-check { margin-top:30px; padding:18px 20px; gap:14px; font-size:16px; }
+    .read-check input { width:22px; height:22px; }
+    .finish-icon { width:74px; height:74px; font-size:36px; }
+    .metric-grid { gap:14px; }
+    .metric { padding:20px; border-radius:20px; }
+    .metric-value { font-size:clamp(27px, 2.4vw, 36px); }
+    .metric-label { font-size:14px; }
+
+    /* WCST: enlarge the four references and the separate target card, using the viewport. */
+    body.experiment-active .shell {
+      width:min(calc(100% - clamp(20px, 3.2vw, 64px)), 1480px);
+      padding:max(12px, env(safe-area-inset-top)) 0 max(12px, env(safe-area-inset-bottom));
+      gap:clamp(10px, 1.5vh, 20px);
+    }
+    body.experiment-active .topbar { flex-basis:44px; min-height:44px; }
+    body.experiment-active .brand-name { font-size:clamp(15px, 1.15vw, 19px); }
+    body.experiment-active .testing-panel {
+      padding:clamp(12px, 1.7vw, 26px);
+      border-radius:26px;
+      gap:clamp(10px, 1.6vh, 20px);
+    }
+    .compact-task-head .progress-label { font-size:clamp(15px, 1.2vw, 19px); }
+    .compact-task-head .progress-track { height:7px; }
+    .random-answers-btn { min-height:44px !important; padding:0 18px !important; font-size:14px !important; }
+    .compact-reference-area {
+      flex:0 0 auto;
+      padding:0;
+      min-height:0;
+    }
+    .compact-reference-area .reference-grid {
+      display:grid !important;
+      grid-template-columns:repeat(4, minmax(0, 1fr));
+      width:100%;
+      gap:clamp(8px, 1.35vw, 20px);
+      align-items:center;
+    }
+    .compact-reference-area .reference-choice {
+      width:100%; max-width:none; min-width:0; flex:initial;
+    }
+    .compact-reference-area .playing-card {
+      width:min(100%, 250px);
+      height:clamp(112px, 21vh, 210px);
+      min-height:0;
+      margin:0 auto;
+      padding:5px;
+      border-radius:18px;
+    }
+    .compact-reference-area .playing-card svg { width:100%; height:100% !important; max-height:100%; }
+    .compact-target-area {
+      flex:1 1 0;
+      min-height:0;
+      margin:0;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:clamp(8px, 1.3vh, 16px);
+    }
+    .compact-target-area .target-label {
+      display:block !important;
+      margin:0;
+      color:#d5c8e8;
+      font-size:clamp(14px, 1.1vw, 17px);
+      font-weight:750;
+      letter-spacing:.03em;
+    }
+    .compact-target-area .target-card {
+      width:clamp(150px, 25vw, 320px);
+      height:clamp(176px, 31vh, 320px);
+      min-height:0;
+      padding:0;
+      border-radius:20px;
+      display:grid;
+      place-items:center;
+    }
+    .compact-target-area .target-card .playing-card {
+      width:100%; height:100%; min-height:0; padding:4px; border-radius:20px;
+    }
+    .compact-target-area .target-card .playing-card svg { width:100%; height:100% !important; max-height:100%; }
+    .compact-target-area .target-note { display:none !important; }
+
+    /* Beads Task: larger jars, bead, confidence scale and decision controls. */
+    body.experiment-active .beads-panel {
+      padding:clamp(10px, 1.5vh, 20px) clamp(10px, 2vw, 28px);
+      gap:clamp(8px, 1.35vh, 16px);
+    }
+    .beads-head { gap:clamp(10px, 1.5vw, 22px); }
+    .beads-progress { font-size:clamp(15px, 1.25vw, 19px); }
+    .beads-ratio { font-size:clamp(13px, 1vw, 16px); }
+    .beads-progress-track { height:7px; }
+    .beads-jars {
+      width:100%;
+      flex:1 1 auto;
+      min-height:0;
+      gap:clamp(16px, 4vw, 64px);
+      align-content:center;
+      justify-items:center;
+    }
+    .jar-panel { max-width:clamp(230px, 30vw, 440px); gap:5px; }
+    .jar-name { font-size:clamp(18px, 1.45vw, 23px); letter-spacing:.07em; }
+    .jar-ratio { font-size:clamp(13px, 1.05vw, 17px); line-height:1.35; min-height:20px; }
+    .jar-visual { height:clamp(170px, 30vh, 300px); max-width:clamp(190px, 25vw, 360px); }
+    .beads-stimulus { min-height:clamp(56px, 7vh, 76px); gap:16px; }
+    .bead-current { width:clamp(52px, 5.2vw, 72px); height:clamp(52px, 5.2vw, 72px); flex-basis:clamp(52px, 5.2vw, 72px); }
+    .bead-color-name { font-size:clamp(17px, 1.35vw, 21px); }
+    .beads-history { min-height:clamp(22px, 3vh, 32px); gap:clamp(4px, .55vw, 8px); flex-wrap:wrap; justify-content:center; }
+    .bead-history-dot { width:clamp(12px, 1.25vw, 19px); height:clamp(12px, 1.25vw, 19px); }
+    .beads-confidence { width:min(100%, 980px); }
+    .beads-confidence-label { font-size:clamp(16px, 1.3vw, 20px); line-height:1.35; margin-bottom:8px; }
+    .beads-slider-row { gap:16px; }
+    .beads-slider { height:28px; }
+    .beads-confidence-value { font-size:20px; min-width:56px; }
+    .beads-confirm { margin-top:10px; }
+    .beads-confirm .btn { min-height:54px; padding:0 32px; font-size:16px; }
+    .beads-confirmed { font-size:17px; }
+    .beads-actions { width:min(100%, 1000px); gap:12px; }
+    .beads-actions .btn { min-height:58px; padding:0 18px; font-size:clamp(15px, 1.2vw, 18px); }
+    .beads-start .btn { min-height:62px; min-width:min(100%, 360px); font-size:18px; }
+    .beads-series-done { font-size:15px; }
+    .training-tag { font-size:13px; }
+
+    @media (max-width:680px) {
+      body:not(.experiment-active) .shell { width:calc(100% - 24px); padding-top:18px; }
+      .panel { padding:clamp(22px, 6vw, 34px); border-radius:26px; }
+      .narrow { margin-top:16px; }
+      .instruction-list { font-size:16px; line-height:1.65; padding-left:22px; }
+      .lead { font-size:18px; }
+      .text-input { min-height:64px; font-size:18px; }
+      .btn { min-height:56px; font-size:16px; }
+      body.experiment-active .shell { width:calc(100% - 16px); padding:max(7px, env(safe-area-inset-top)) 0 max(7px, env(safe-area-inset-bottom)); gap:7px; }
+      body.experiment-active .topbar { flex-basis:36px; min-height:36px; }
+      body.experiment-active .testing-panel { padding:8px; gap:clamp(7px, 1vh, 11px); }
+      .compact-task-head .progress-label { font-size:14px; }
+      .random-answers-btn { min-height:38px !important; font-size:12px !important; }
+      .compact-reference-area .reference-grid { gap:clamp(5px, 1.6vw, 9px); }
+      .compact-reference-area .playing-card { height:clamp(84px, 15vh, 138px); border-radius:12px; padding:2px; }
+      .compact-target-area { gap:7px; }
+      .compact-target-area .target-label { font-size:13px; }
+      .compact-target-area .target-card { width:clamp(132px, 38vw, 180px); height:clamp(158px, 22vh, 195px); }
+      body.experiment-active .beads-panel { padding:6px 4px; gap:clamp(6px, .9vh, 10px); }
+      .beads-progress { font-size:14px; }
+      .beads-ratio { font-size:12px; }
+      .beads-jars { gap:clamp(8px, 2vw, 16px); }
+      .jar-panel { max-width:min(47vw, 230px); gap:3px; }
+      .jar-name { font-size:16px; }
+      .jar-ratio { font-size:12px; min-height:17px; }
+      .jar-visual { height:clamp(145px, 24vh, 210px); max-width:min(43vw, 210px); }
+      .beads-stimulus { min-height:48px; gap:12px; }
+      .bead-current { width:48px; height:48px; flex-basis:48px; }
+      .bead-color-name { font-size:16px; }
+      .beads-history { min-height:20px; gap:4px; }
+      .bead-history-dot { width:clamp(10px, 2.7vw, 13px); height:clamp(10px, 2.7vw, 13px); }
+      .beads-confidence-label { font-size:15px; }
+      .beads-confidence-value { font-size:18px; min-width:48px; }
+      .beads-confirm .btn { min-height:48px; font-size:15px; }
+      .beads-actions { gap:8px; }
+      .beads-actions .btn { min-height:50px; padding:0 8px; font-size:14px; line-height:1.2; }
+      .beads-start .btn { min-height:54px; font-size:16px; }
+    }
+    @media (max-width:390px) {
+      .compact-reference-area .playing-card { height:clamp(78px, 13vh, 112px); }
+      .compact-target-area .target-card { width:126px; height:150px; }
+      .jar-visual { height:clamp(132px, 21vh, 170px); }
+      .jar-name { font-size:15px; }
+      .jar-ratio { font-size:11px; }
+      .bead-current { width:44px; height:44px; flex-basis:44px; }
+      .beads-actions .btn { font-size:13px; }
+    }
+    @media (max-height:680px) {
+      body.experiment-active .shell { gap:5px; }
+      body.experiment-active .testing-panel { gap:6px; }
+      .compact-reference-area .playing-card { height:clamp(76px, 16vh, 126px); }
+      .compact-target-area .target-card { height:clamp(130px, 24vh, 195px); }
+      .jar-visual { height:clamp(128px, 24vh, 200px); }
+      .beads-stimulus { min-height:44px; }
+      .bead-current { width:44px; height:44px; flex-basis:44px; }
+      .beads-confirm .btn { min-height:46px; }
+      .beads-actions .btn { min-height:46px; }
+    }
+    @media (max-height:520px) {
+      .jar-visual { height:clamp(100px, 20vh, 140px); }
+      .beads-stimulus { min-height:38px; }
+      .bead-current { width:38px; height:38px; flex-basis:38px; }
+      .beads-confidence-label { font-size:14px; margin-bottom:2px; }
+      .beads-confirm .btn { min-height:40px; }
+      .beads-actions .btn { min-height:40px; }
+    }
+
+
+    /* Final spacing correction: keep Beads elements in a compact, large visual group. */
+    body.experiment-active .beads-panel { justify-content:center; }
+    .beads-jars { flex:0 0 auto; width:100%; }
+    .jar-panel { max-width:min(44vw, 500px); }
+    .jar-visual { height:clamp(190px, 29vh, 300px); max-width:100%; }
+    .jar-name { font-size:clamp(17px, 1.5vw, 24px); }
+    .jar-ratio { font-size:clamp(13px, 1.1vw, 17px); }
+    .beads-stimulus { min-height:clamp(58px, 7vh, 78px); }
+    .bead-current { width:clamp(56px, 5.4vw, 76px); height:clamp(56px, 5.4vw, 76px); flex-basis:clamp(56px, 5.4vw, 76px); }
+    @media (max-width:680px) {
+      .jar-panel { max-width:min(44vw, 240px); }
+      .jar-visual { height:clamp(178px, 29vh, 245px); max-width:100%; }
+      .jar-name { font-size:16px; }
+      .jar-ratio { font-size:12px; }
+      .beads-stimulus { min-height:52px; }
+      .bead-current { width:50px; height:50px; flex-basis:50px; }
+    }
+    @media (max-height:680px) {
+      .jar-visual { height:clamp(150px, 28vh, 205px); }
+      .beads-stimulus { min-height:46px; }
+      .bead-current { width:44px; height:44px; flex-basis:44px; }
+    }
+    @media (max-width:390px) {
+      .jar-visual { height:clamp(160px, 27vh, 190px); }
+      .jar-ratio { font-size:11px; }
+      .beads-actions .btn { min-height:46px; }
+    }
+
+
+    /* Center the complete WCST stimulus group instead of stretching a large empty gap. */
+    body.experiment-active .testing-panel { justify-content:center; }
+    .compact-target-area { flex:0 0 auto; gap:clamp(10px, 1.3vh, 18px); }
+    .compact-reference-area .playing-card { height:clamp(130px, 22vh, 220px); }
+    .compact-target-area .target-card {
+      width:clamp(160px, 26vw, 340px);
+      height:clamp(190px, 33vh, 340px);
+    }
+    @media (max-width:680px) {
+      .compact-reference-area .playing-card { height:clamp(108px, 17vh, 145px); }
+      .compact-target-area .target-card {
+        width:clamp(140px, 40vw, 185px);
+        height:clamp(180px, 26vh, 220px);
+      }
+    }
+    @media (max-height:680px) {
+      .compact-reference-area .playing-card { height:clamp(96px, 18vh, 124px); }
+      .compact-target-area .target-card { height:clamp(156px, 26vh, 190px); }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">Ψ</div>
+        <div>
+          <div class="brand-name">Клинико-психологическое исследование</div>
+          <div class="brand-sub">WCST-128 · Beads Task</div>
+        </div>
+      </div>
+      <div class="topbar-actions"></div>
+    </header>
+    <main id="app" aria-live="polite"></main>
+    <div class="footer">Тестовый прототип · данные хранятся локально в этом браузере</div>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    const STORAGE_PREFIX = 'wcst_proto_session_v1:';
+    const COMPLETE_PREFIX = 'wcst_proto_completed_v1:';
+    const FEEDBACK_MS = 700;
+    const MAX_CARDS = 128;
+    const RULES = ['C', 'F', 'N', 'C', 'F', 'N'];
+    const RULE_NAMES = { C: 'Цвет', F: 'Форма', N: 'Количество' };
+    const COLORS = {
+      red: { label: 'красный', hex: '#d52f3f' },
+      green: { label: 'зелёный', hex: '#26834a' },
+      yellow: { label: 'жёлтый', hex: '#e0b51d' },
+      blue: { label: 'синий', hex: '#2867c7' }
+    };
+    const SHAPES = ['triangle', 'star', 'cross', 'circle'];
+    const SHAPE_LABELS = { triangle: 'треугольник', star: 'звезда', cross: 'крест', circle: 'круг' };
+    const REFERENCES = [
+      { id: 'ref-red-triangle', color: 'red', shape: 'triangle', count: 1 },
+      { id: 'ref-green-stars', color: 'green', shape: 'star', count: 2 },
+      { id: 'ref-yellow-crosses', color: 'yellow', shape: 'cross', count: 3 },
+      { id: 'ref-blue-circles', color: 'blue', shape: 'circle', count: 4 }
+    ];
+    const BEAD_COLORS = {
+      B: { label: 'Синяя', adjective: 'синяя', hex: '#2867c7' },
+      R: { label: 'Красная', adjective: 'красная', hex: '#d52f3f' },
+      G: { label: 'Зелёная', adjective: 'зелёная', hex: '#26834a' },
+      Y: { label: 'Жёлтая', adjective: 'жёлтая', hex: '#e0b51d' }
+    };
+    const BEADS_SERIES_PLAN = [
+      { number: 1, ratio: '85:15', majorPercent: 85, colorA: 'B', colorB: 'R', targetColor: 'B', sequence: ['B','B','B','R','B','B','B','B','R','B','B','B','R','B','B','B','B','B','R','B'] },
+      { number: 2, ratio: '85:15', majorPercent: 85, colorA: 'B', colorB: 'R', targetColor: 'R', sequence: ['R','R','B','R','R','R','R','B','R','R','R','R','R','B','R','R','B','R','R','R'] },
+      { number: 3, ratio: '85:15', majorPercent: 85, colorA: 'B', colorB: 'R', targetColor: 'B', sequence: ['B','B','R','B','B','B','B','B','R','B','B','R','B','B','B','B','R','B','B','B'] },
+      { number: 4, ratio: '60:40', majorPercent: 60, colorA: 'G', colorB: 'Y', targetColor: 'G', sequence: ['G','Y','G','G','Y','G','Y','G','G','G','Y','Y','G','G','Y','G','G','Y','G','G'] },
+      { number: 5, ratio: '60:40', majorPercent: 60, colorA: 'G', colorB: 'Y', targetColor: 'Y', sequence: ['Y','G','Y','Y','G','Y','G','Y','Y','G','Y','Y','G','G','Y','Y','G','Y','Y','G'] },
+      { number: 6, ratio: '60:40', majorPercent: 60, colorA: 'G', colorB: 'Y', targetColor: 'G', sequence: ['G','G','Y','G','Y','Y','G','G','Y','G','G','Y','G','Y','G','G','Y','G','Y','G'] }
+    ];
+    const TRAINING_SEQUENCE = ['B', 'R'];
+    const JAR_PATHS = [
+      'M34 10 H86 V26 Q86 33 94 42 L99 105 Q100 120 84 120 H36 Q20 120 21 105 L26 42 Q34 33 34 26 Z',
+      'M29 12 H91 V28 L98 105 Q99 120 84 120 H36 Q21 120 22 105 L29 28 Z',
+      'M39 10 H81 V29 Q99 45 99 72 V105 Q99 120 84 120 H36 Q21 120 21 105 V72 Q21 45 39 29 Z',
+      'M31 10 H89 V31 L94 108 Q95 120 82 120 H38 Q25 120 26 108 Z',
+      'M36 10 H84 V29 Q94 38 101 54 L96 109 Q95 120 82 120 H38 Q25 120 24 109 L19 54 Q26 38 36 29 Z',
+      'M29 10 H91 V20 H84 V31 Q98 45 98 62 V108 Q98 120 84 120 H36 Q22 120 22 108 V62 Q22 45 36 31 V20 H29 Z'
+    ];
+    const app = document.getElementById('app');
+    let session = null;
+    let beadsBeadOnset = null;
+    let beadsActionOnset = null;
+    function setExperimentLayout(active) {
+      document.body.classList.toggle('experiment-active', !!active);
+    }
+    // The experiment uses a fixed dark Material You interface; there is no light-theme mode.
+    document.documentElement.dataset.theme = 'dark';
+
+    let currentCardOnset = null;
+    let feedbackTimer = null;
+    let feedbackAudioContext = null;
+
+    // Unlock the browser's audio engine from a deliberate participant gesture.
+    // All feedback sounds are synthesized locally with Web Audio API; no files or requests.
+    function unlockFeedbackAudio() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+      try {
+        if (!feedbackAudioContext) feedbackAudioContext = new AudioContextClass();
+        if (feedbackAudioContext.state === 'suspended') {
+          feedbackAudioContext.resume().catch(() => {});
+        }
+        return feedbackAudioContext;
+      } catch (error) {
+        console.warn('Web Audio API недоступен', error);
+        return null;
+      }
+    }
+
+    function playSynthTone(context, frequency, startAt, duration, volume, wave = 'sine') {
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.type = wave;
+      oscillator.frequency.setValueAtTime(frequency, startAt);
+      gain.gain.setValueAtTime(0.0001, startAt);
+      gain.gain.exponentialRampToValueAtTime(volume, startAt + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      oscillator.start(startAt);
+      oscillator.stop(startAt + duration + 0.025);
+    }
+
+    function playFeedbackSound(isCorrect) {
+      const context = unlockFeedbackAudio();
+      if (!context) return;
+      const scheduleSound = () => {
+        try {
+          const start = context.currentTime + 0.015;
+          if (isCorrect) {
+            // Short, soft ascending two-note chime for a correct response.
+            playSynthTone(context, 660, start, 0.105, 0.055);
+            playSynthTone(context, 880, start + 0.105, 0.145, 0.05);
+          } else {
+            // Distinct, gentle descending two-note tone for an incorrect response.
+            playSynthTone(context, 330, start, 0.11, 0.045, 'triangle');
+            playSynthTone(context, 247, start + 0.12, 0.14, 0.04, 'triangle');
+          }
+        } catch (error) {
+          // Audio must never interrupt the experiment if a browser blocks playback.
+          console.warn('Не удалось воспроизвести звуковую обратную связь', error);
+        }
+      };
+      // Some mobile browsers finish resuming AudioContext asynchronously.
+      if (context.state === 'suspended') context.resume().then(scheduleSound).catch(() => {});
+      else scheduleSound();
+    }
+
+    const escapeHtml = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
+    const codeKey = code => encodeURIComponent(code.toUpperCase());
+    const storageKey = code => STORAGE_PREFIX + codeKey(code);
+    const completeKey = code => COMPLETE_PREFIX + codeKey(code);
+
+    function allCards() {
+      const cards = [];
+      for (const color of Object.keys(COLORS)) {
+        for (const shape of SHAPES) {
+          for (let count = 1; count <= 4; count++) {
+            cards.push({ id: `${color}-${shape}-${count}`, color, shape, count });
+          }
+        }
+      }
+      return cards;
+    }
+
+    function shuffle(items) {
+      const result = items.slice();
+      for (let i = result.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [result[i], result[j]] = [result[j], result[i]];
+      }
+      return result;
+    }
+
+    function shapeSvg(shape, color, x, y, size) {
+      const fill = COLORS[color].hex;
+      const half = size / 2;
+      if (shape === 'triangle') {
+        return `<polygon points="${x},${y-half} ${x+half},${y+half*.82} ${x-half},${y+half*.82}" fill="${fill}"/>`;
+      }
+      if (shape === 'circle') return `<circle cx="${x}" cy="${y}" r="${half*.78}" fill="${fill}"/>`;
+      if (shape === 'cross') {
+        const a = half*.42, b = half;
+        return `<path d="M ${x-a} ${y-b} H ${x+a} V ${y-a} H ${x+b} V ${y+a} H ${x+a} V ${y+b} H ${x-a} V ${y+a} H ${x-b} V ${y-a} H ${x-a} Z" fill="${fill}"/>`;
+      }
+      const pts = [];
+      for (let i = 0; i < 10; i++) {
+        const angle = -Math.PI / 2 + i * Math.PI / 5;
+        const r = i % 2 === 0 ? half : half * .45;
+        pts.push(`${x + Math.cos(angle) * r},${y + Math.sin(angle) * r}`);
+      }
+      return `<polygon points="${pts.join(' ')}" fill="${fill}"/>`;
+    }
+
+    function cardSvg(card, large = false) {
+      const width = 140, height = 150;
+      const positions = card.count === 1 ? [[70,75]] :
+        card.count === 2 ? [[70,49],[70,101]] :
+        card.count === 3 ? [[70,38],[70,75],[70,112]] :
+        [[43,49],[97,49],[43,101],[97,101]];
+      const size = card.count === 1 ? 40 : card.count === 2 ? 31 : card.count === 3 ? 27 : 26;
+      const shapes = positions.map(([x,y]) => shapeSvg(card.shape, card.color, x, y, size)).join('');
+      return `<svg viewBox="0 0 ${width} ${height}" width="100%" height="${large ? 158 : 128}" role="img" aria-label="${card.count} ${COLORS[card.color].label} ${SHAPE_LABELS[card.shape]}" xmlns="http://www.w3.org/2000/svg">${shapes}</svg>`;
+    }
+
+    function saveSession() {
+      if (!session) return;
+      try { localStorage.setItem(storageKey(session.code), JSON.stringify(session)); }
+      catch (error) { console.error('Не удалось сохранить сессию локально', error); }
+    }
+
+    function loadSession(code) {
+      try {
+        const raw = localStorage.getItem(storageKey(code));
+        return raw ? JSON.parse(raw) : null;
+      } catch (error) {
+        console.error('Не удалось прочитать локальную сессию', error);
+        return null;
+      }
+    }
+
+    function makeSession(code) {
+      const cards = allCards();
+      const firstDeck = shuffle(cards).map(card => ({ ...card, deck: 1 }));
+      const secondDeck = shuffle(cards).map(card => ({ ...card, deck: 2 }));
+      return {
+        version: 2,
+        prototype: true,
+        code,
+        startedAt: new Date().toISOString(),
+        wcstCompletedAt: null,
+        completedAt: null,
+        beadsTask: null,
+        beadsTraining: null,
+        deckOrder: [...firstDeck, ...secondDeck],
+        trialIndex: 0,
+        categoryIndex: 0,
+        correctStreak: 0,
+        completedCategories: 0,
+        trials: [],
+        visibilityEvents: [],
+        testMode: false,
+        testModeType: null,
+        simulatedDurationMs: null,
+        phase: 'instructions',
+        feedback: null,
+        lastSavedAt: new Date().toISOString()
+      };
+    }
+
+    function updateAndSave() {
+      if (!session) return;
+      session.lastSavedAt = new Date().toISOString();
+      saveSession();
+    }
+
+    function renderWelcome(message = '') {
+      app.innerHTML = `
+        <section class="panel narrow">
+          <div class="eyebrow">Начало исследования</div>
+          <h1>Добро пожаловать</h1>
+          <p class="lead">Для начала работы введите индивидуальный исследовательский шифр, который вы получили от организатора исследования.</p>
+          <form id="code-form">
+            <label class="field-label" for="participant-code">Ваш исследовательский шифр</label>
+            <input class="text-input" id="participant-code" name="code" type="text" autocomplete="off" autocapitalize="characters" maxlength="32" placeholder="Например, A104" required>
+            <p class="hint">Шифр используется для обозначения результатов без указания имени.</p>
+            <div class="actions"><button class="btn btn-primary" type="submit">Продолжить <span aria-hidden="true">→</span></button></div>
+          </form>
+          ${message ? `<div class="notice error" role="alert">${escapeHtml(message)}</div>` : ''}
+          <div class="notice">Это экспериментальный прототип: шифр пока проверяется только по формату, а не по списку выданных участникам кодов. Данные сохраняются только в браузере, на устройстве, с которого проводится тестирование.</div>
+        </section>`;
+      document.getElementById('code-form').addEventListener('submit', onCodeSubmit);
+      document.getElementById('participant-code').focus();
+    }
+
+    function onCodeSubmit(event) {
+      event.preventDefault();
+      const input = document.getElementById('participant-code');
+      const code = input.value.trim().toUpperCase();
+      if (!/^[A-ZА-ЯЁ0-9_-]{3,32}$/.test(code)) {
+        renderWelcome('Проверьте шифр: используйте от 3 до 32 букв, цифр, дефисов или символов подчёркивания.');
+        return;
+      }
+      if (localStorage.getItem(completeKey(code))) {
+        app.innerHTML = `<section class="panel narrow"><div class="eyebrow">Исследование</div><h2>Этот шифр уже использован</h2><p>В этом браузере уже сохранено завершённое прохождение с данным шифром. Повторный запуск заблокирован.</p><div class="notice warning">Это ограничение действует только в текущем браузере и является частью прототипа.</div><div class="actions"><button class="btn btn-outline" id="back-btn">Вернуться</button></div></section>`;
+        document.getElementById('back-btn').addEventListener('click', () => renderWelcome());
+        return;
+      }
+      const existing = loadSession(code);
+      if (existing && existing.phase !== 'finished') {
+        session = existing;
+        session.version = 2;
+        session.beadsTask = session.beadsTask || null;
+        session.beadsTraining = session.beadsTraining || null;
+        session.wcstCompletedAt = session.wcstCompletedAt || null;
+        updateAndSave();
+        app.innerHTML = `<section class="panel narrow"><div class="eyebrow">Незавершённая сессия</div><h2>Можно продолжить</h2><p>Для этого шифра уже есть незавершённое прохождение.</p><div class="actions"><button class="btn btn-primary" id="resume-btn">Продолжить</button><button class="btn btn-outline" id="cancel-btn">Назад</button></div></section>`;
+        document.getElementById('resume-btn').addEventListener('click', resumeSession);
+        document.getElementById('cancel-btn').addEventListener('click', () => renderWelcome());
+        return;
+      }
+      session = makeSession(code);
+      updateAndSave();
+      renderInstructions();
+    }
+
+    function renderInstructions() {
+      session.phase = 'instructions';
+      updateAndSave();
+      app.innerHTML = `
+        <section class="panel">
+          <div class="eyebrow">Инструкция · Задание 1</div>
+          <h2>Задание на сортировку карточек</h2>
+          <p>Перед вами будут расположены четыре карточки. Ваша задача — подбирать к одной из них каждую предъявляемую карточку.</p>
+          <ul class="instruction-list">
+            <li>Карточки различаются по цвету, форме и количеству изображённых фигур.</li>
+            <li>Каждую новую карточку необходимо отнести к одной из четырёх верхних карточек.</li>
+            <li>Правило сортировки заранее не сообщается.</li>
+            <li>После каждого выбора вы получите ответ «Верно» или «Неверно».</li>
+            <li>Ориентируясь на эту обратную связь, постарайтесь самостоятельно определить принцип сортировки.</li>
+            <li>Обратите внимание: правило сортировки может измениться в ходе задания. Если привычный способ перестанет подходить, попробуйте найти новый.</li>
+          </ul>
+          <p>Работайте внимательно и выбирайте ту карточку, которая, по вашему мнению, подходит лучше всего.</p>
+          <label class="read-check"><input type="checkbox" id="instruction-read"><span>Я прочитал(а) инструкцию и готов(а) перейти к заданию.</span></label>
+          <div class="actions"><button class="btn btn-primary" id="start-test" disabled>Перейти к заданию <span aria-hidden="true">→</span></button></div>
+        </section>`;
+      const checkbox = document.getElementById('instruction-read');
+      const button = document.getElementById('start-test');
+      checkbox.addEventListener('change', () => button.disabled = !checkbox.checked);
+      button.addEventListener('click', () => {
+        unlockFeedbackAudio();
+        session.phase = 'testing';
+        session.testStartedAt = new Date().toISOString();
+        session.currentTrialStartedAt = new Date().toISOString();
+        updateAndSave();
+        renderTesting(true);
+      });
+    }
+
+    function renderTesting(resetOnset = false) {
+      if (!session) return renderWelcome();
+      if (session.trialIndex >= MAX_CARDS) return finishWCST();
+      setExperimentLayout(true);
+      session.phase = 'testing';
+      session.feedback = null;
+      updateAndSave();
+      currentCardOnset = null;
+      const card = session.deckOrder[session.trialIndex];
+      const trialNumber = session.trialIndex + 1;
+      const progress = Math.round((session.trials.length / MAX_CARDS) * 100);
+      app.innerHTML = `
+        <section class="panel testing-panel">
+          <div class="task-head compact-task-head">
+            <div class="progress-label">Карточка ${trialNumber} из ${MAX_CARDS}</div>
+            <button class="btn btn-tonal random-answers-btn" id="random-answers" type="button">Случайные ответы</button>
+            <div class="progress-track"><div class="progress-bar" style="width:${progress}%"></div></div>
+          </div>
+          <div class="reference-area compact-reference-area">
+            <div class="reference-grid">
+              ${REFERENCES.map((ref, i) => `<button class="reference-choice" data-ref="${ref.id}" aria-label="Выбрать карточку ${i+1}"><div class="playing-card">${cardSvg(ref)}</div></button>`).join('')}
+            </div>
+          </div>
+          <div class="target-area compact-target-area">
+            <div class="section-label target-label">Новая карточка</div>
+            <div class="target-card"><div class="playing-card">${cardSvg(card, true)}</div></div>
+          </div>
+        </section>`;
+      document.querySelectorAll('.reference-choice').forEach(button => {
+        button.addEventListener('click', () => selectReference(button.dataset.ref));
+      });
+      document.getElementById('random-answers').addEventListener('click', generateRandomAnswers);
+      // Start RT after the stimulus has had an opportunity to paint.
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (session && session.phase === 'testing' && currentCardOnset === null) {
+          currentCardOnset = performance.now();
+        }
+      }));
+    }
+
+    function getResponseCategory(target, reference) {
+      let result = '';
+      if (target.color === reference.color) result += 'C';
+      if (target.shape === reference.shape) result += 'F';
+      if (target.count === reference.count) result += 'N';
+      return result || 'O';
+    }
+
+    function selectReference(referenceId) {
+      if (!session || session.phase !== 'testing' || currentCardOnset === null) return;
+      const reference = REFERENCES.find(item => item.id === referenceId);
+      if (!reference) return;
+      const target = session.deckOrder[session.trialIndex];
+      const reactionTime = Math.max(0, Math.round(performance.now() - currentCardOnset));
+      const rule = RULES[session.categoryIndex];
+      const responseCategory = getResponseCategory(target, reference);
+      const correct = responseCategory.includes(rule);
+      const trial = {
+        trialNumber: session.trialIndex + 1,
+        deckNumber: target.deck,
+        cardId: target.id,
+        stimulus: { color: target.color, shape: target.shape, count: target.count },
+        selectedReferenceId: reference.id,
+        selectedReference: { color: reference.color, shape: reference.shape, count: reference.count },
+        activeRule: rule,
+        previousRule: session.categoryIndex > 0 ? RULES[session.categoryIndex - 1] : null,
+        categoryBlock: session.categoryIndex + 1,
+        responseCategory,
+        ambiguous: responseCategory.length > 1,
+        correct,
+        reactionTimeMs: reactionTime,
+        correctStreakBefore: session.correctStreak,
+        timestamp: new Date().toISOString()
+      };
+      session.trials.push(trial);
+      if (correct) {
+        session.correctStreak += 1;
+      } else {
+        session.correctStreak = 0;
+      }
+      if (session.correctStreak >= 10) {
+        session.completedCategories += 1;
+        session.categoryIndex += 1;
+        session.correctStreak = 0;
+      }
+      session.phase = 'feedback';
+      session.feedback = { correct, startedAt: Date.now(), trialNumber: trial.trialNumber };
+      playFeedbackSound(correct);
+      currentCardOnset = null;
+      updateAndSave();
+      renderFeedback();
+      scheduleAfterFeedback();
+    }
+
+    function generateRandomAnswers() {
+      if (!session || session.phase !== 'testing') return;
+      const accepted = window.confirm('Сгенерировать случайные ответы для всех оставшихся карточек?\n\nЭто тестовый прогон: результаты будут помечены как синтетические и не должны использоваться как данные участника исследования.');
+      if (!accepted) return;
+
+      if (feedbackTimer) {
+        clearTimeout(feedbackTimer);
+        feedbackTimer = null;
+      }
+
+      const elapsedBeforeSimulation = session.testStartedAt ? Math.max(0, Date.now() - new Date(session.testStartedAt).getTime()) : 0;
+      session.testMode = true;
+      session.testModeType = 'random_answers';
+      let syntheticDuration = elapsedBeforeSimulation;
+
+      while (session.trialIndex < MAX_CARDS && session.completedCategories < 6) {
+        const target = session.deckOrder[session.trialIndex];
+        const reference = REFERENCES[Math.floor(Math.random() * REFERENCES.length)];
+        const responseCategory = getResponseCategory(target, reference);
+        const rule = RULES[session.categoryIndex];
+        const correct = responseCategory.includes(rule);
+        const reactionTime = 350 + Math.floor(Math.random() * 1651);
+        const trial = {
+          trialNumber: session.trialIndex + 1,
+          deckNumber: target.deck,
+          cardId: target.id,
+          stimulus: { color: target.color, shape: target.shape, count: target.count },
+          selectedReferenceId: reference.id,
+          selectedReference: { color: reference.color, shape: reference.shape, count: reference.count },
+          activeRule: rule,
+          previousRule: session.categoryIndex > 0 ? RULES[session.categoryIndex - 1] : null,
+          categoryBlock: session.categoryIndex + 1,
+          responseCategory,
+          ambiguous: responseCategory.length > 1,
+          correct,
+          reactionTimeMs: reactionTime,
+          correctStreakBefore: session.correctStreak,
+          timestamp: new Date().toISOString(),
+          synthetic: true
+        };
+        session.trials.push(trial);
+        syntheticDuration += reactionTime + FEEDBACK_MS;
+
+        if (correct) session.correctStreak += 1;
+        else session.correctStreak = 0;
+
+        if (session.correctStreak >= 10) {
+          session.completedCategories += 1;
+          session.categoryIndex += 1;
+          session.correctStreak = 0;
+        }
+
+        session.trialIndex += 1;
+      }
+
+      session.simulatedDurationMs = syntheticDuration;
+      finishWCST();
+    }
+
+    function renderFeedback() {
+      setExperimentLayout(true);
+      const correct = !!session.feedback?.correct;
+      app.innerHTML = `<section class="feedback-screen"><div class="feedback-card ${correct ? 'correct' : 'incorrect'}"><div class="feedback-word">${correct ? 'ВЕРНО' : 'НЕВЕРНО'}</div><div class="feedback-sub">Продолжайте ориентироваться на обратную связь</div></div></section>`;
+    }
+
+    function scheduleAfterFeedback() {
+      if (feedbackTimer) clearTimeout(feedbackTimer);
+      const elapsed = Date.now() - (session.feedback?.startedAt || Date.now());
+      const remaining = Math.max(0, FEEDBACK_MS - elapsed);
+      feedbackTimer = setTimeout(() => {
+        feedbackTimer = null;
+        if (!session) return;
+        const allCategoriesDone = session.completedCategories >= 6;
+        const allCardsDone = session.trialIndex + 1 >= MAX_CARDS;
+        if (allCategoriesDone || allCardsDone) {
+          finishWCST();
+          return;
+        }
+        session.trialIndex += 1;
+        session.feedback = null;
+        session.phase = 'testing';
+        session.currentTrialStartedAt = new Date().toISOString();
+        updateAndSave();
+        renderTesting(true);
+      }, remaining);
+    }
+
+    function resumeSession() {
+      unlockFeedbackAudio();
+      if (!session) return renderWelcome();
+      if (session.phase === 'instructions') return renderInstructions();
+      if (session.phase === 'feedback' && session.feedback) {
+        renderFeedback();
+        scheduleAfterFeedback();
+        return;
+      }
+      if (session.phase === 'testing') {
+        currentCardOnset = performance.now();
+        session.visibilityEvents.push({ type: 'session_resumed', at: new Date().toISOString() });
+        updateAndSave();
+        return renderTesting(true);
+      }
+      if (session.phase === 'beads_instructions') return renderBeadsInstructions();
+      if (session.phase === 'beads_training') return renderBeadsTraining(true);
+      if (session.phase === 'beads_testing') return renderBeadsTesting(true);
+      if (session.phase === 'beads_series_transition') return advanceBeadsAfterTransition();
+      renderWelcome();
+    }
+
+    function scorePerseverations(rawTrials) {
+      // Heaton-inspired prototype scoring. Raw response categories are always retained
+      // so the researcher can independently verify or rescore the protocol.
+      const scored = rawTrials.map(t => ({ ...t, perseverativeResponse: false, perseverativeError: false }));
+      const blockIds = [...new Set(scored.map(t => t.categoryBlock))];
+      for (let blockPosition = 0; blockPosition < blockIds.length; blockPosition++) {
+        const block = scored.filter(t => t.categoryBlock === blockIds[blockPosition]);
+        if (!block.length) continue;
+        let principle = blockPosition === 0 ? null : RULES[blockPosition - 1];
+        let firstEstablishingError = null;
+        if (principle === null) {
+          firstEstablishingError = block.find(t => !t.correct && ['C','F','N'].includes(t.responseCategory));
+          if (!firstEstablishingError) continue;
+          principle = firstEstablishingError.responseCategory;
+        }
+        let pErrorPositions = [];
+        let candidate = null;
+        let candidatePositions = [];
+        let candidateValid = true;
+        for (let i = 0; i < block.length; i++) {
+          const trial = block[i];
+          if (trial === firstEstablishingError) continue;
+          const response = trial.responseCategory;
+          const unambiguousError = !trial.correct && ['C','F','N'].includes(response);
+          if (unambiguousError && response === principle) {
+            trial.perseverativeResponse = true;
+            trial.perseverativeError = true;
+            pErrorPositions.push(i);
+            candidate = null;
+            candidatePositions = [];
+            candidateValid = true;
+            // Responses containing the principle between two p-errors are sandwich responses.
+            if (pErrorPositions.length >= 2) {
+              const left = pErrorPositions[pErrorPositions.length - 2];
+              const right = pErrorPositions[pErrorPositions.length - 1];
+              for (let j = left + 1; j < right; j++) {
+                if (block[j].responseCategory.includes(principle)) {
+                  block[j].perseverativeResponse = true;
+                  if (!block[j].correct) block[j].perseverativeError = true;
+                }
+              }
+            }
+            continue;
+          }
+          if (unambiguousError && response !== principle) {
+            if (candidate === response && candidateValid) {
+              candidatePositions.push(i);
+            } else {
+              candidate = response;
+              candidatePositions = [i];
+              candidateValid = true;
+            }
+            if (candidatePositions.length >= 3) {
+              const second = candidatePositions[candidatePositions.length - 2];
+              const third = candidatePositions[candidatePositions.length - 1];
+              // The manual describes retrospective scoring from the second to third
+              // unambiguous error when the perseverative principle changes.
+              for (let j = second; j <= third; j++) {
+                if (block[j].responseCategory.includes(candidate)) {
+                  block[j].perseverativeResponse = true;
+                  if (!block[j].correct) block[j].perseverativeError = true;
+                }
+              }
+              principle = candidate;
+              pErrorPositions = [];
+              candidate = null;
+              candidatePositions = [];
+              candidateValid = true;
+            }
+            continue;
+          }
+          if (response !== 'O' && response.length > 1) {
+            if (candidate && !response.includes(candidate)) {
+              candidate = null;
+              candidatePositions = [];
+              candidateValid = true;
+            }
+          } else if (response === 'O' || trial.correct) {
+            // Correct and O responses may interrupt a candidate sequence.
+          } else if (unambiguousError) {
+            candidate = null;
+            candidatePositions = [];
+            candidateValid = true;
+          }
+        }
+      }
+      const perseverativeResponses = scored.filter(t => t.perseverativeResponse).length;
+      const perseverativeErrors = scored.filter(t => t.perseverativeError).length;
+      return { scoredTrials: scored, perseverativeResponses, perseverativeErrors };
+    }
+
+    function buildWcstReport() {
+      const scoring = scorePerseverations(session.trials);
+      const times = session.trials.map(t => t.reactionTimeMs).filter(Number.isFinite);
+      const sorted = times.slice().sort((a,b) => a-b);
+      const mean = times.length ? Math.round(times.reduce((a,b) => a+b,0) / times.length) : 0;
+      const median = sorted.length ? (sorted.length % 2 ? sorted[(sorted.length-1)/2] : Math.round((sorted[sorted.length/2-1] + sorted[sorted.length/2]) / 2)) : 0;
+      const errors = session.trials.filter(t => !t.correct).length;
+      const pErrors = scoring.perseverativeErrors;
+      const measuredDuration = session.wcstCompletedAt ? new Date(session.wcstCompletedAt).getTime() - new Date(session.testStartedAt || session.startedAt).getTime() : null;
+      const totalDuration = session.testMode && Number.isFinite(session.simulatedDurationMs) ? session.simulatedDurationMs : measuredDuration;
+      const summary = {
+        totalDurationMs: totalDuration,
+        meanReactionTimeMs: mean,
+        presentedCards: session.trials.length,
+        completedCategories: session.completedCategories,
+        totalErrors: errors,
+        perseverativeErrors: pErrors,
+        nonPerseverativeErrors: errors - pErrors
+      };
+      return {
+        protocol: 'WCST-128 prototype',
+        scoringVersion: 'heaton_inspired_prototype_0.1_not_clinically_validated',
+        participantCode: session.code,
+        testMode: session.testMode ? 'synthetic_random_answers' : 'manual_participant_responses',
+        durationIsSynthetic: !!session.testMode,
+        startedAt: session.startedAt,
+        testStartedAt: session.testStartedAt || null,
+        completedAt: session.wcstCompletedAt || null,
+        summary,
+        // Duplicate the principal metrics at the top level for convenient CSV/JSON processing.
+        totalDurationMs: summary.totalDurationMs,
+        totalSessionDurationMs: session.wcstCompletedAt ? new Date(session.wcstCompletedAt).getTime() - new Date(session.startedAt).getTime() : null,
+        totalTrials: summary.presentedCards,
+        presentedCards: summary.presentedCards,
+        correctResponses: session.trials.length - errors,
+        totalErrors: summary.totalErrors,
+        meanReactionTimeMs: summary.meanReactionTimeMs,
+        medianReactionTimeMs: median,
+        completedCategories: summary.completedCategories,
+        perseverativeResponses: scoring.perseverativeResponses,
+        perseverativeErrors: summary.perseverativeErrors,
+        nonPerseverativeErrors: summary.nonPerseverativeErrors,
+        visibilityEvents: session.visibilityEvents,
+        trials: scoring.scoredTrials
+      };
+    }
+
+    function buildReport() {
+      const wcst = buildWcstReport();
+      const beadsTask = buildBeadsSummary();
+      return {
+        protocol: 'WCST-128 + Beads Task',
+        participantCode: session.code,
+        startedAt: session.startedAt,
+        wcst,
+        beadsTask,
+        beadsTraining: session.beadsTraining ? { completed: !!session.beadsTraining.completed, practiceSteps: 2, excludedFromAnalysis: true } : null,
+        completedAt: session.completedAt,
+        testMode: session.testMode ? 'synthetic_wcst_random_answers' : 'manual_participant_responses',
+        visibilityEvents: session.visibilityEvents || [],
+        summary: {
+          wcst: wcst.summary,
+          beadsSeriesCompleted: beadsTask ? beadsTask.series.filter(item => item && item.completedAt).length : 0,
+          beadsTotalDraws: beadsTask ? beadsTask.series.reduce((sum, item) => sum + (item?.draws?.length || 0), 0) : 0,
+          beadsCorrectChoices: beadsTask ? beadsTask.series.filter(item => item && item.isCorrect).length : 0
+        }
+      };
+    }
+
+    function downloadReport() {
+      const report = buildReport();
+      const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `study_${session.code}_${new Date().toISOString().slice(0,10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function formatDuration(milliseconds) {
+      if (!Number.isFinite(milliseconds)) return '—';
+      const totalSeconds = Math.max(0, Math.round(milliseconds / 1000));
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+      return minutes > 0 ? `${minutes} мин ${seconds} с` : `${seconds} с`;
+    }
+
+    function finishWCST() {
+      if (!session || session.wcstCompletedAt) return;
+      session.wcstCompletedAt = new Date().toISOString();
+      session.phase = 'beads_instructions';
+      session.feedback = null;
+      currentCardOnset = null;
+      updateAndSave();
+      setExperimentLayout(false);
+      renderBeadsInstructions();
+    }
+
+    function renderBeadsInstructions() {
+      if (!session) return renderWelcome();
+      session.phase = 'beads_instructions';
+      updateAndSave();
+      setExperimentLayout(false);
+      app.innerHTML = `
+        <section class="panel narrow">
+          <div class="eyebrow">Задание 2 · Beads Task</div>
+          <h2>Задача с бусинами</h2>
+          <p>Перед вами две банки с бусинами двух цветов. В одной банке одного цвета больше, чем другого; во второй соотношение обратное.</p>
+          <ul class="beads-instruction-list">
+            <li>Компьютер выбирает одну из банок. Из неё по одной извлекаются бусины с возвращением: состав банки не меняется.</li>
+            <li>После каждой бусины оцените, насколько уверены в том, какая банка выбрана. Шкала — от 0% до 100%.</li>
+            <li>Когда будете готовы, остановите извлечение и выберите Банку А или Банку Б.</li>
+            <li>В каждой серии можно увидеть не более 20 бусин. Всего будет 6 серий.</li>
+          </ul>
+          <p>Сначала вы пройдёте короткий пример из двух шагов. Он не войдёт в результаты исследования.</p>
+          <label class="read-check"><input type="checkbox" id="beads-instruction-read"><span>Я прочитал(а) инструкцию и готов(а) к примеру.</span></label>
+          <div class="actions"><button class="btn btn-primary" id="beads-start-training" disabled>Начать пример →</button></div>
+        </section>`;
+      const checkbox = document.getElementById('beads-instruction-read');
+      const button = document.getElementById('beads-start-training');
+      checkbox.addEventListener('change', () => button.disabled = !checkbox.checked);
+      button.addEventListener('click', () => {
+        session.beadsTraining = {
+          startedAt: new Date().toISOString(),
+          stepIndex: 0,
+          steps: [
+            { step: 1, beadColor: 'B', confidencePct: null, pendingConfidencePct: 50, confidenceRtMs: null, confirmed: false },
+            { step: 2, beadColor: 'R', confidencePct: null, pendingConfidencePct: 50, confidenceRtMs: null, confirmed: false }
+          ],
+          completed: false
+        };
+        session.phase = 'beads_training';
+        updateAndSave();
+        renderBeadsTraining();
+      });
+    }
+
+    function buildJarComposition(plan, targetJar, jarName) {
+      const target = jarName === targetJar;
+      const dominantColor = target ? plan.targetColor : (plan.targetColor === plan.colorA ? plan.colorB : plan.colorA);
+      const minorColor = dominantColor === plan.colorA ? plan.colorB : plan.colorA;
+      return {
+        dominantColor,
+        dominantPercent: plan.majorPercent,
+        minorColor,
+        minorPercent: 100 - plan.majorPercent
+      };
+    }
+
+    function jarSvg(composition, variant, instanceId) {
+      const path = JAR_PATHS[((variant % JAR_PATHS.length) + JAR_PATHS.length) % JAR_PATHS.length];
+      const clipId = `jarclip-${String(instanceId).replace(/[^a-zA-Z0-9_-]/g, '-')}`;
+      const minorityCount = composition.minorPercent;
+      const ranks = Array.from({ length: 100 }, (_, index) => ({ index, rank: (index * 37) % 101 }))
+        .sort((a, b) => a.rank - b.rank);
+      const minoritySlots = new Set(ranks.slice(0, minorityCount).map(item => item.index));
+      const dots = Array.from({ length: 100 }, (_, index) => {
+        const column = index % 10;
+        const row = Math.floor(index / 10);
+        const code = minoritySlots.has(index) ? composition.minorColor : composition.dominantColor;
+        const color = BEAD_COLORS[code].hex;
+        const x = 28 + column * 7.1;
+        const y = 31 + row * 7.1;
+        return `<circle cx="${x}" cy="${y}" r="2.65" fill="${color}" stroke="rgba(255,255,255,.22)" stroke-width=".45"/>`;
+      }).join('');
+      return `<svg class="jar-visual" viewBox="0 0 120 132" role="img" aria-label="Банка: ${BEAD_COLORS[composition.dominantColor].label.toLowerCase()} ${composition.dominantPercent} процентов, ${BEAD_COLORS[composition.minorColor].label.toLowerCase()} ${composition.minorPercent} процентов" xmlns="http://www.w3.org/2000/svg">
+        <defs><clipPath id="${clipId}"><path d="${path}"/></clipPath></defs>
+        <path d="${path}" fill="#151515" fill-opacity=".78" stroke="#d5d5d5" stroke-width="2.2" stroke-linejoin="round"/>
+        <g clip-path="url(#${clipId})">${dots}</g>
+        <path d="${path}" class="jar-outline" fill="none" stroke="#f1f1f1" stroke-width="2.3" stroke-linejoin="round"/>
+        <path d="M39 12 H81" stroke="#f1f1f1" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    function renderJarPair(plan, targetJar, variant, prefix) {
+      return `<div class="beads-jars">
+        ${['A','B'].map(jarName => {
+          const composition = buildJarComposition(plan, targetJar, jarName);
+          const dominant = BEAD_COLORS[composition.dominantColor].label;
+          const minor = BEAD_COLORS[composition.minorColor].label;
+          return `<div class="jar-panel">
+            <div class="jar-name">БАНКА ${jarName}</div>
+            ${jarSvg(composition, variant, `${prefix}-${jarName}`)}
+            <div class="jar-ratio">${dominant} ${composition.dominantPercent}% · ${minor} ${composition.minorPercent}%</div>
+          </div>`;
+        }).join('')}
+      </div>`;
+    }
+
+    function beadHistoryMarkup(draws) {
+      if (!draws.length) return '<div class="beads-series-done"> </div>';
+      return `<div class="beads-history" aria-label="Вытянутые бусины">${draws.map((draw, index) => {
+        const meta = BEAD_COLORS[draw.beadColor];
+        return `<span class="bead-history-dot" style="background:${meta.hex}" title="${index + 1}. ${meta.label}" aria-label="${index + 1}: ${meta.label}"></span>`;
+      }).join('')}</div>`;
+    }
+
+    function renderBeadsTraining() {
+      if (!session?.beadsTraining) return renderBeadsInstructions();
+      setExperimentLayout(true);
+      session.phase = 'beads_training';
+      const training = session.beadsTraining;
+      const step = training.steps[training.stepIndex];
+      const color = BEAD_COLORS[step.beadColor];
+      const plan = { ratio: '85:15', majorPercent: 85, colorA: 'B', colorB: 'R', targetColor: 'B' };
+      const confirmed = step.confirmed;
+      app.innerHTML = `
+        <section class="beads-panel">
+          <div class="beads-head"><div class="beads-progress">Пример · шаг ${training.stepIndex + 1} из 2</div><div class="training-tag">ТРЕНИРОВКА</div></div>
+          ${renderJarPair(plan, 'A', training.stepIndex, 'training')}
+          <div class="beads-stimulus"><span class="bead-current" style="background:${color.hex}"></span><span class="bead-color-name">${color.label}</span></div>
+          ${beadHistoryMarkup(training.steps.slice(0, training.stepIndex + 1))}
+          ${!confirmed ? `
+            <div class="beads-confidence">
+              <label class="beads-confidence-label" for="training-confidence">Насколько вы уверены в выбранной банке?</label>
+              <div class="beads-slider-row"><input class="beads-slider" id="training-confidence" type="range" min="0" max="100" step="1" value="${step.pendingConfidencePct ?? 50}"><output class="beads-confidence-value" id="training-confidence-value">${step.pendingConfidencePct ?? 50}%</output></div>
+              <div class="beads-confirm"><button class="btn btn-primary" id="training-confirm">Подтвердить</button></div>
+            </div>` : `
+            <div class="beads-confirmed">Уверенность: ${step.confidencePct}%</div>
+            <div class="beads-actions">
+              ${training.stepIndex === 0 ? '<button class="btn btn-primary beads-continue" id="training-next">Вытянуть следующую бусину</button>' : '<button class="btn btn-outline" id="training-pick-a">Выбрать Банку А</button><button class="btn btn-outline" id="training-pick-b">Выбрать Банку Б</button>'}
+            </div>`}
+        </section>`;
+      const slider = document.getElementById('training-confidence');
+      if (slider) {
+        const output = document.getElementById('training-confidence-value');
+        slider.addEventListener('input', () => {
+          step.pendingConfidencePct = Number(slider.value);
+          output.textContent = `${slider.value}%`;
+          updateAndSave();
+        });
+        document.getElementById('training-confirm').addEventListener('click', () => {
+          if (step.confirmed) return;
+          step.confidencePct = Number(slider.value);
+          step.pendingConfidencePct = step.confidencePct;
+          step.confidenceRtMs = beadsBeadOnset === null ? null : Math.max(0, Math.round(performance.now() - beadsBeadOnset));
+          step.confirmed = true;
+          beadsBeadOnset = null;
+          updateAndSave();
+          renderBeadsTraining();
+        });
+        requestAnimationFrame(() => requestAnimationFrame(() => { beadsBeadOnset = performance.now(); }));
+      }
+      if (training.stepIndex === 0 && confirmed) {
+        document.getElementById('training-next').addEventListener('click', () => {
+          training.stepIndex = 1;
+          updateAndSave();
+          renderBeadsTraining();
+        });
+      }
+      if (training.stepIndex === 1 && confirmed) {
+        document.getElementById('training-pick-a').addEventListener('click', completeBeadsTraining);
+        document.getElementById('training-pick-b').addEventListener('click', completeBeadsTraining);
+      }
+    }
+
+    function completeBeadsTraining() {
+      if (!session?.beadsTraining || session.beadsTraining.completed) return;
+      session.beadsTraining.completed = true;
+      session.beadsTraining.completedAt = new Date().toISOString();
+      session.beadsTraining.excludedFromAnalysis = true;
+      updateAndSave();
+      startBeadsTask();
+    }
+
+    function startBeadsTask() {
+      session.beadsTask = {
+        protocol: 'fixed_sequences_from_user_specification',
+        startedAt: new Date().toISOString(),
+        completedAt: null,
+        targetJarSchedule: shuffle(['A','A','A','B','B','B']),
+        currentSeriesIndex: 0,
+        series: []
+      };
+      beginBeadsSeries();
+    }
+
+    function beginBeadsSeries() {
+      if (!session?.beadsTask) return renderBeadsInstructions();
+      const task = session.beadsTask;
+      if (task.currentSeriesIndex >= BEADS_SERIES_PLAN.length) {
+        task.completedAt = task.completedAt || new Date().toISOString();
+        return finishSession();
+      }
+      const index = task.currentSeriesIndex;
+      const plan = BEADS_SERIES_PLAN[index];
+      const targetJar = task.targetJarSchedule[index];
+      if (!task.series[index]) {
+        const jarA = buildJarComposition(plan, targetJar, 'A');
+        const jarB = buildJarComposition(plan, targetJar, 'B');
+        task.series[index] = {
+          seriesNumber: plan.number,
+          ratio: plan.ratio,
+          majorPercent: plan.majorPercent,
+          colors: { first: plan.colorA, second: plan.colorB },
+          targetColor: plan.targetColor,
+          targetJar,
+          jarA,
+          jarB,
+          predeterminedSequence: plan.sequence.slice(),
+          draws: [],
+          startedAt: new Date().toISOString(),
+          completedAt: null,
+          drawsToDecision: null,
+          selectedJar: null,
+          isCorrect: null,
+          correct: null,
+          initialConfidencePct: null,
+          finalConfidencePct: null
+        };
+      }
+      session.phase = 'beads_testing';
+      beadsBeadOnset = null;
+      beadsActionOnset = null;
+      updateAndSave();
+      renderBeadsTesting();
+    }
+
+    function renderBeadsTesting(resumed = false) {
+      if (!session?.beadsTask) return renderBeadsInstructions();
+      const task = session.beadsTask;
+      const index = task.currentSeriesIndex;
+      if (index >= BEADS_SERIES_PLAN.length) return finishSession();
+      const plan = BEADS_SERIES_PLAN[index];
+      const record = task.series[index];
+      if (!record) return beginBeadsSeries();
+      setExperimentLayout(true);
+      session.phase = 'beads_testing';
+      const draws = record.draws;
+      const step = draws.length ? draws[draws.length - 1] : null;
+      if (resumed && step && step.confidencePct === null) step.confidenceTimingRestartedAfterResume = true;
+      if (resumed && step && step.confidencePct !== null && step.action === null) step.actionTimingRestartedAfterResume = true;
+      const variant = draws.length % JAR_PATHS.length;
+      const currentColor = step ? BEAD_COLORS[step.beadColor] : null;
+      const isUnconfirmed = step && step.confidencePct === null;
+      const isAwaitingAction = step && step.confidencePct !== null && step.action === null;
+      const targetJar = record.targetJar;
+      app.innerHTML = `
+        <section class="beads-panel">
+          <div class="beads-head">
+            <div class="beads-progress">Серия ${plan.number} из 6 <span class="beads-ratio">· ${plan.ratio}</span></div>
+            <div class="beads-progress-track"><div class="beads-progress-bar" style="width:${Math.round((plan.number - 1) / 6 * 100)}%"></div></div>
+          </div>
+          ${renderJarPair(plan, targetJar, variant, `series-${plan.number}`)}
+          ${step ? `<div class="beads-stimulus"><span class="bead-current" style="background:${currentColor.hex}"></span><span class="bead-color-name">${currentColor.label}</span></div>` : '<div class="beads-stimulus"><span class="beads-series-done"> </span></div>'}
+          ${beadHistoryMarkup(draws)}
+          ${isUnconfirmed ? `
+            <div class="beads-confidence">
+              <label class="beads-confidence-label" for="beads-confidence">Насколько вы уверены в своём предположении о выбранной банке?</label>
+              <div class="beads-slider-row"><input class="beads-slider" id="beads-confidence" type="range" min="0" max="100" step="1" value="${step.pendingConfidencePct ?? 50}"><output class="beads-confidence-value" id="beads-confidence-value">${step.pendingConfidencePct ?? 50}%</output></div>
+              <div class="beads-confirm"><button class="btn btn-primary" id="beads-confirm-confidence">Подтвердить уверенность</button></div>
+            </div>` : isAwaitingAction ? `
+            <div class="beads-confirmed">Уверенность: ${step.confidencePct}%</div>
+            <div class="beads-actions">
+              ${step.stepNumber < 20 ? '<button class="btn btn-primary beads-continue" id="beads-next">Вытянуть следующую бусину</button>' : ''}
+              <button class="btn btn-outline" id="beads-choose-a">Остановить · Банка А</button>
+              <button class="btn btn-outline" id="beads-choose-b">Остановить · Банка Б</button>
+            </div>` : !step ? `
+            <div class="beads-start"><button class="btn btn-primary" id="beads-draw-first">Вытянуть бусину</button></div>` : ''}
+        </section>`;
+
+      const slider = document.getElementById('beads-confidence');
+      if (slider) {
+        const output = document.getElementById('beads-confidence-value');
+        slider.addEventListener('input', () => {
+          step.pendingConfidencePct = Number(slider.value);
+          output.textContent = `${slider.value}%`;
+          updateAndSave();
+        });
+        document.getElementById('beads-confirm-confidence').addEventListener('click', confirmBeadsConfidence);
+        requestAnimationFrame(() => requestAnimationFrame(() => { beadsBeadOnset = performance.now(); }));
+      }
+      const drawFirst = document.getElementById('beads-draw-first');
+      if (drawFirst) drawFirst.addEventListener('click', pullBead);
+      if (isAwaitingAction) {
+        document.getElementById('beads-next')?.addEventListener('click', () => chooseBeadsAction('continue'));
+        document.getElementById('beads-choose-a').addEventListener('click', () => chooseBeadsAction('A'));
+        document.getElementById('beads-choose-b').addEventListener('click', () => chooseBeadsAction('B'));
+        requestAnimationFrame(() => requestAnimationFrame(() => { beadsActionOnset = performance.now(); }));
+      }
+      if (resumed) {
+        session.visibilityEvents.push({ type: 'beads_session_resumed', at: new Date().toISOString() });
+      }
+      updateAndSave();
+    }
+
+    function pullBead() {
+      if (!session || session.phase !== 'beads_testing') return;
+      const task = session.beadsTask;
+      const index = task.currentSeriesIndex;
+      const plan = BEADS_SERIES_PLAN[index];
+      const record = task.series[index];
+      if (!record || record.draws.length >= 20) return;
+      const stepNumber = record.draws.length + 1;
+      const beadColor = plan.sequence[stepNumber - 1];
+      record.draws.push({
+        stepNumber,
+        beadColor,
+        confidencePct: null,
+        pendingConfidencePct: 50,
+        confidenceRtMs: null,
+        confidenceConfirmedAt: null,
+        action: null,
+        actionRtMs: null,
+        actionAt: null,
+        presentedAt: new Date().toISOString()
+      });
+      beadsBeadOnset = null;
+      beadsActionOnset = null;
+      updateAndSave();
+      renderBeadsTesting();
+    }
+
+    function confirmBeadsConfidence() {
+      if (!session || session.phase !== 'beads_testing') return;
+      const record = session.beadsTask.series[session.beadsTask.currentSeriesIndex];
+      const step = record?.draws?.[record.draws.length - 1];
+      const slider = document.getElementById('beads-confidence');
+      if (!step || !slider || step.confidencePct !== null) return;
+      const now = performance.now();
+      step.confidencePct = Number(slider.value);
+      step.pendingConfidencePct = step.confidencePct;
+      step.confidenceRtMs = beadsBeadOnset === null ? null : Math.max(0, Math.round(now - beadsBeadOnset));
+      step.confidenceConfirmedAt = new Date().toISOString();
+      beadsBeadOnset = null;
+      updateAndSave();
+      renderBeadsTesting();
+    }
+
+    function chooseBeadsAction(action) {
+      if (!session || session.phase !== 'beads_testing') return;
+      const task = session.beadsTask;
+      const index = task.currentSeriesIndex;
+      const record = task.series[index];
+      const step = record?.draws?.[record.draws.length - 1];
+      if (!step || step.confidencePct === null || step.action !== null) return;
+      const now = performance.now();
+      step.action = action === 'continue' ? 'draw_next' : `choose_${action}`;
+      step.actionRtMs = beadsActionOnset === null ? null : Math.max(0, Math.round(now - beadsActionOnset));
+      step.actionAt = new Date().toISOString();
+      beadsActionOnset = null;
+      if (action === 'continue') {
+        if (step.stepNumber >= 20) return;
+        updateAndSave();
+        pullBead();
+        return;
+      }
+      finishBeadsSeries(action);
+    }
+
+    function finishBeadsSeries(selectedJar) {
+      const task = session.beadsTask;
+      const index = task.currentSeriesIndex;
+      const record = task.series[index];
+      if (!record || record.completedAt) return;
+      record.drawsToDecision = record.draws.length;
+      record.selectedJar = selectedJar;
+      record.isCorrect = selectedJar === record.targetJar;
+      record.correct = record.isCorrect;
+      record.initialConfidencePct = record.draws[0]?.confidencePct ?? null;
+      record.finalConfidencePct = record.draws[record.draws.length - 1]?.confidencePct ?? null;
+      record.presentedSequence = record.draws.map(item => item.beadColor);
+      record.completedAt = new Date().toISOString();
+      record.durationMs = new Date(record.completedAt).getTime() - new Date(record.startedAt).getTime();
+      task.currentSeriesIndex += 1;
+      session.phase = 'beads_series_transition';
+      updateAndSave();
+      app.innerHTML = '<div class="beads-transition">Серия завершена</div>';
+      window.setTimeout(advanceBeadsAfterTransition, 500);
+    }
+
+    function advanceBeadsAfterTransition() {
+      if (!session || session.phase !== 'beads_series_transition') return;
+      if (session.beadsTask.currentSeriesIndex >= BEADS_SERIES_PLAN.length) {
+        session.beadsTask.completedAt = new Date().toISOString();
+        return finishSession();
+      }
+      beginBeadsSeries();
+    }
+
+    function buildBeadsSummary() {
+      const task = session.beadsTask;
+      if (!task) return null;
+      return {
+        protocol: task.protocol,
+        startedAt: task.startedAt,
+        completedAt: task.completedAt,
+        targetJarSchedule: task.targetJarSchedule.slice(),
+        series: task.series.map(item => item ? ({
+          ...item,
+          draws: item.draws.map(draw => ({ ...draw }))
+        }) : null)
+      };
+    }
+
+    function finishSession() {
+      if (!session || session.phase === 'finished') return;
+      setExperimentLayout(false);
+      session.phase = 'finished';
+      session.completedAt = new Date().toISOString();
+      session.feedback = null;
+      if (session.beadsTask && !session.beadsTask.completedAt) session.beadsTask.completedAt = session.completedAt;
+      updateAndSave();
+      try { localStorage.setItem(completeKey(session.code), session.completedAt); }
+      catch (error) { console.error('Не удалось отметить завершение', error); }
+      const report = buildReport();
+      const completedSeries = session.beadsTask?.series?.filter(item => item?.completedAt).length || 0;
+      const totalDraws = session.beadsTask?.series?.reduce((sum, item) => sum + (item?.draws?.length || 0), 0) || 0;
+      app.innerHTML = `
+        <section class="panel narrow">
+          <div class="finish-icon" aria-hidden="true">✓</div>
+          <div class="eyebrow">Исследование завершено</div>
+          <h2>Спасибо за участие!</h2>
+          <p>Оба задания завершены. Благодарим за уделённое время.</p>
+          ${session.testMode ? '<div class="notice warning"><strong>Тестовая генерация WCST.</strong> Часть ответов была сгенерирована автоматически и не должна использоваться как реальные данные участника.</div>' : ''}
+          <div class="metric-grid">
+            <div class="metric"><div class="metric-value">${report.wcst.summary.presentedCards}</div><div class="metric-label">Карточек WCST</div></div>
+            <div class="metric"><div class="metric-value">${completedSeries}/6</div><div class="metric-label">Серий Beads Task</div></div>
+            <div class="metric"><div class="metric-value">${totalDraws}</div><div class="metric-label">Извлечено бусин</div></div>
+          </div>
+          <div class="notice warning">Данные прототипа сохранены локально в этом браузере. Для исследовательской работы выгрузите технический протокол.</div>
+          <div class="actions"><button class="btn btn-primary" id="download-report">Выгрузить протокол (JSON)</button></div>
+        </section>`;
+      document.getElementById('download-report').addEventListener('click', downloadReport);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!session || session.phase === 'finished') return;
+      session.visibilityEvents.push({ type: document.hidden ? 'page_hidden' : 'page_visible', at: new Date().toISOString() });
+      updateAndSave();
+    });
+
+    // Lightweight integrity checks for the stimulus generator.
+    const generated = allCards();
+    if (generated.length !== 64 || new Set(generated.map(c => c.id)).size !== 64) {
+      app.innerHTML = '<section class="panel"><h2>Ошибка конфигурации</h2><p>Не удалось подготовить набор стимулов WCST.</p></section>';
+      return;
+    }
+    if (BEADS_SERIES_PLAN.length !== 6 || BEADS_SERIES_PLAN.some(item => item.sequence.length !== 20)) {
+      app.innerHTML = '<section class="panel"><h2>Ошибка конфигурации</h2><p>Не удалось подготовить последовательности Beads Task.</p></section>';
+      return;
+    }
+    renderWelcome();
+  })();
+  </script>
+</body>
+</html>
