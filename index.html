@@ -1393,8 +1393,7 @@
         options.map(label => '<div>' + escapeHtml(label) + '</div>').join('') + '</div>';
       app.innerHTML =
         '<section class="questionnaire-panel">' +
-          '<div class="questionnaire-top"><div class="questionnaire-progress-label">' + (isBCIS ? 'BCIS' : 'MCQ-30') + '</div>' +
-          '<div class="questionnaire-progress-count" id="questionnaire-progress-count">' + answered + ' из ' + items.length + '</div></div>' +
+          '<div class="questionnaire-top"><div class="questionnaire-progress-count" id="questionnaire-progress-count">' + answered + ' из ' + items.length + '</div></div>' +
           '<div class="questionnaire-progress-track"><div class="questionnaire-progress-fill" id="questionnaire-progress-fill" style="width:' + Math.round(answered / items.length * 100) + '%"></div></div>' +
           '<form id="questionnaire-form" novalidate><div class="questionnaire-table">' + header + rows + '</div>' +
           '<div class="questionnaire-error hidden" id="questionnaire-error" role="alert">Ответьте на все утверждения, чтобы продолжить.</div>' +
@@ -1825,6 +1824,7 @@
       if (session.phase === 'mcq_instructions') return renderMCQInstructions();
       if (session.phase === 'mcq_questions') return renderQuestionnaire('mcq30');
       if (session.phase === 'instructions') return renderInstructions();
+      if (session.phase === 'wcst_completed') return finishSession();
       if (session.phase === 'feedback' && session.feedback) {
         renderFeedback();
         scheduleAfterFeedback();
