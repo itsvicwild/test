@@ -928,6 +928,73 @@
       .beads-confirmed-pair { font-size:14px; gap:8px 18px; }
     }
 
+
+    /* BCIS and MCQ-30 questionnaire screens */
+    body.questionnaire-active .topbar, body.questionnaire-active .footer { display:none !important; }
+    body.questionnaire-active .shell { width:min(calc(100% - 32px),1180px); padding:clamp(14px,2.4vh,28px) 0 36px; }
+    .questionnaire-intro,.questionnaire-panel {
+      width:100%; margin:0 auto; padding:clamp(20px,3vw,34px);
+      border:1px solid var(--outline,#817987); border-radius:var(--radius-xl,28px);
+      background:var(--surface,#fffbff); color:var(--ink,#1d1b20);
+      box-shadow:var(--shadow,0 8px 26px rgba(37,29,48,.08));
+    }
+    .questionnaire-intro { max-width:900px; margin:clamp(12px,3vh,34px) auto 0; }
+    .questionnaire-instruction { margin:0 0 26px; font-size:clamp(17px,1.35vw,21px); line-height:1.65; font-weight:520; }
+    .questionnaire-intro .btn { min-height:56px; min-width:230px; font-size:16px; }
+    .questionnaire-top { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:16px; color:var(--ink,#1d1b20); }
+    .questionnaire-progress-label { font-size:15px; font-weight:800; }
+    .questionnaire-progress-count { color:var(--muted,#625d67); font-size:13px; font-weight:700; }
+    .questionnaire-progress-track { width:100%; height:7px; overflow:hidden; border-radius:999px; background:var(--surface-3,#e8e1ef); margin:0 0 22px; }
+    .questionnaire-progress-fill { width:0; height:100%; border-radius:inherit; background:var(--primary,#62518a); transition:width .18s ease; }
+    .questionnaire-table { width:100%; border:1px solid var(--outline,#817987); border-radius:15px; overflow:hidden; }
+    .questionnaire-table-head,.question-row { display:grid; grid-template-columns:minmax(0,1fr) repeat(4,minmax(76px,104px)); align-items:stretch; }
+    .questionnaire-table-head {
+      position:sticky; top:0; z-index:2; background:var(--surface-3,#e8e1ef); color:var(--ink,#1d1b20);
+      font-size:12px; line-height:1.25; font-weight:800; border-bottom:1px solid var(--outline,#817987);
+    }
+    .questionnaire-table-head > div { padding:12px 7px; text-align:center; display:flex; align-items:center; justify-content:center; }
+    .questionnaire-table-head > div:first-child { justify-content:flex-start; text-align:left; padding-left:16px; }
+    .question-row { border-bottom:1px solid color-mix(in srgb,var(--outline,#817987) 48%,transparent); }
+    .question-row:last-child { border-bottom:0; }
+    .question-row:nth-child(even) { background:color-mix(in srgb,var(--surface-2,#f0ecf5) 65%,transparent); }
+    .question-prompt { display:flex; align-items:center; gap:10px; padding:13px 15px; min-height:66px; font-size:clamp(14px,1vw,16px); line-height:1.42; }
+    .question-number { flex:0 0 auto; color:var(--primary,#62518a); font-weight:900; }
+    .question-options { display:contents; }
+    .question-radio-cell {
+      min-width:0; min-height:66px; display:flex; align-items:center; justify-content:center;
+      border-left:1px solid color-mix(in srgb,var(--outline,#817987) 38%,transparent); cursor:pointer; padding:8px 5px;
+    }
+    .question-radio-cell input { width:22px; height:22px; margin:0; accent-color:var(--primary,#62518a); cursor:pointer; flex:0 0 auto; }
+    .question-radio-cell .mobile-option-label { display:none; }
+    .question-row.is-missing { outline:2px solid #e5484d; outline-offset:-2px; background:rgba(229,72,77,.10) !important; }
+    .questionnaire-error { margin:14px 0 0; padding:12px 15px; border-radius:12px; color:#ffb8b8; background:rgba(176,28,40,.16); border:1px solid #e5484d; font-size:14px; font-weight:700; }
+    .questionnaire-actions { display:flex; justify-content:flex-end; margin-top:20px; }
+    .questionnaire-actions .btn { min-height:56px; min-width:250px; font-size:16px; }
+    .questionnaire-row-anchor { scroll-margin-top:18px; }
+    .demographics-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:16px 0; }
+    .demographics-grid .field-group { min-width:0; }
+    .demographics-grid .text-input { width:100%; }
+    @media (max-width:760px) {
+      body.questionnaire-active .shell { width:calc(100% - 18px); padding:10px 0 24px; }
+      .questionnaire-intro,.questionnaire-panel { padding:16px 13px; border-radius:18px; }
+      .questionnaire-intro { margin-top:0; }
+      .questionnaire-instruction { font-size:16px; line-height:1.55; margin-bottom:20px; }
+      .questionnaire-intro .btn { width:100%; }
+      .questionnaire-top { align-items:flex-start; flex-direction:column; gap:5px; margin-bottom:12px; }
+      .questionnaire-table { border:0; border-radius:0; overflow:visible; display:flex; flex-direction:column; gap:11px; }
+      .questionnaire-table-head { display:none; }
+      .question-row { display:block; border:1px solid var(--outline,#817987); border-radius:14px; overflow:hidden; background:var(--surface,#fffbff) !important; }
+      .question-row:nth-child(even) { background:var(--surface,#fffbff) !important; }
+      .question-prompt { min-height:0; padding:13px 13px 11px; font-size:15px; line-height:1.45; }
+      .question-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; padding:0 10px 11px; }
+      .question-radio-cell { min-height:44px; justify-content:flex-start; gap:8px; border:1px solid var(--outline,#817987); border-radius:10px; padding:7px 8px; background:var(--surface-2,#f0ecf5); }
+      .question-radio-cell input { width:19px; height:19px; }
+      .question-radio-cell .mobile-option-label { display:inline; font-size:12px; line-height:1.25; color:var(--ink,#1d1b20); font-weight:650; }
+      .questionnaire-actions .btn { width:100%; min-width:0; }
+      .demographics-grid { grid-template-columns:1fr; gap:10px; }
+    }
+    @media (max-width:380px) { .question-radio-cell { gap:6px; padding:6px; } .question-radio-cell .mobile-option-label { font-size:11px; } }
+
   </style>
 </head>
 <body>
@@ -937,7 +1004,7 @@
         <div class="brand-mark" aria-hidden="true">Ψ</div>
         <div>
           <div class="brand-name">Клинико-психологическое исследование</div>
-          <div class="brand-sub">WCST-128 · Beads Task</div>
+          <div class="brand-sub">BCIS · MCQ-30 · Beads Task · WCST-128</div>
         </div>
       </div>
       <div class="topbar-actions"></div>
@@ -984,6 +1051,74 @@
       { number: 5, ratio: '60:40', majorPercent: 60, colorA: 'G', colorB: 'Y', targetColor: 'Y', sequence: ['Y','G','Y','Y','G','Y','G','Y','Y','G','Y','Y','G','G','Y','Y','G','Y','Y','G'] },
       { number: 6, ratio: '60:40', majorPercent: 60, colorA: 'G', colorB: 'Y', targetColor: 'G', sequence: ['G','G','Y','G','Y','Y','G','G','Y','G','G','Y','G','Y','G','G','Y','G','Y','G'] }
     ];
+
+    const STUDY_PROTOCOL_VERSION = 'bcis_mcq30_beads_wcst_v1_2026-12-06';
+
+    // BCIS: wording and response columns transcribed from supplied BCIS_rus.doc.
+    // Values 1-4 follow the left-to-right order of the printed response columns.
+    const BCIS_ITEMS = [
+      "Иногда я ошибался, оценивая отношение других людей ко мне.",
+      "Я уверен, что правильно оцениваю то, что со мной происходит.",
+      "Окружающие могут лучше понимать причины того необычного, что со мной происходит, нежели я сам.",
+      "Порой я слишком быстро делал выводы из ситуации.",
+      "Некоторые мои переживания и представления, казавшиеся мне абсолютно реальными, возможно, были плодом моего воображения.",
+      "Некоторые мои мысли, в истинности которых я был уверен, оказались ложными.",
+      "Если я чувствую, что что-то правда, значит, это действительно правда.",
+      "Даже когда я абсолютно уверен, что я прав, я могу ошибаться.",
+      "Я лучше кого бы то ни было знаю, в чем заключаются мои проблемы.",
+      "Если люди не согласны со мной, обычно они ошибаются.",
+      "Я не могу доверять мнению других людей обо мне и о том, что со мной происходит.",
+      "Если кто-то уверяет, что мои убеждения ошибочны, я стараюсь к этому прислушаться.",
+      "Я всегда могу доверять своим собственным убеждениям.",
+      "Чаще всего существует более чем одно возможное объяснение того, почему люди делают то, что они делают.",
+      "Мои необычные переживания могут быть связаны с тем, что я расстроился или напряжен."
+    ];
+    const BCIS_OPTIONS = ["Не согласен", "Скорее не согласен", "Скорее согласен", "Полностью согласен"];
+    const BCIS_REFLECTIVENESS_ITEMS = [1, 3, 4, 5, 6, 8, 12, 14, 15];
+    const BCIS_SELF_CERTAINTY_ITEMS = [2, 7, 9, 10, 11, 13];
+
+    // MCQ-30 content and response labels follow the user's supplied specification.
+    const MCQ_ITEMS = [
+      "Волнение помогает мне избежать проблем в будущем.",
+      "Моё волнение опасно для меня.",
+      "Тревожные мысли не исчезают, несмотря на попытки остановить их.",
+      "Беспокойством я могу довести себя до болезни, плохого самочувствия.",
+      "Я осознаю, как я мыслю, когда размышляю над решением проблемы.",
+      "Если я позволю себе отвлечься от тревожных мыслей и вдруг произойдёт то, чего я опасаюсь, это будет по моей вине.",
+      "Волнение помогает мне оставаться собранным(-ой).",
+      "Я не уверен(а) в своих способностях запоминать слова и названия.",
+      "Я должен(на) всегда контролировать свои мысли.",
+      "Волнение помогает мне «разложить всё по полочкам».",
+      "Я не могу отвлечься от тревожных мыслей.",
+      "Я контролирую свои мысли.",
+      "Мне кажется, что я много размышляю о своих мыслях.",
+      "Моя память не такая хорошая: порой она может ввести меня в заблуждение, я часто что-то забываю.",
+      "Я буду наказан(а) за то, что не контролирую определённые мысли.",
+      "Моё волнение может свести меня с ума.",
+      "Я непрерывно осознаю ход своих мыслей.",
+      "У меня плохая память.",
+      "Я обращаю пристальное внимание на то, как работает мой ум.",
+      "Волнение помогает мне справляться с трудными жизненными ситуациями.",
+      "Неумение контролировать собственные мысли — признак слабости.",
+      "Если я начинаю волноваться, то не могу остановиться.",
+      "Волнение помогает мне решать проблемы.",
+      "У меня плохая память на места.",
+      "Некоторые мысли слишком плохие, чтобы держать их в голове.",
+      "Я не доверяю моей памяти.",
+      "Если я не смогу контролировать свои мысли, я не буду нормально функционировать.",
+      "Мне нужно беспокоиться, чтобы справляться с трудностями.",
+      "У меня плохая память на события.",
+      "Я постоянно изучаю свои мысли."
+    ];
+    const MCQ_OPTIONS = ["Не согласен(на)", "Скорее согласен(на)", "В основном согласен(на)", "Полностью согласен(на)"];
+    const MCQ_SCALES = {
+      MCQ_POS: { label: "Позитивные убеждения о беспокойстве", items: [1, 7, 10, 20, 23, 28] },
+      MCQ_NEG: { label: "Негативные убеждения о неуправляемости и опасности беспокойства", items: [2, 3, 4, 11, 16, 22] },
+      MCQ_CC: { label: "Когнитивная несостоятельность / недоверие к памяти", items: [8, 14, 18, 24, 26, 29] },
+      MCQ_NC: { label: "Потребность в контроле мыслей", items: [6, 9, 15, 21, 25, 27] },
+      MCQ_CSC: { label: "Внимательность к собственным мыслительным процессам", items: [5, 12, 13, 17, 19, 30] }
+    };
+
     const TRAINING_SEQUENCE = ['B', 'R'];
     const JAR_PATHS = [
       'M34 10 H86 V26 Q86 33 94 42 L99 105 Q100 120 84 120 H36 Q20 120 21 105 L26 42 Q34 33 34 26 Z',
@@ -1136,14 +1271,20 @@
       }
     }
 
-    function makeSession(code) {
+    function makeSession(code, demographics) {
       const cards = allCards();
       const firstDeck = shuffle(cards).map(card => ({ ...card, deck: 1 }));
       const secondDeck = shuffle(cards).map(card => ({ ...card, deck: 2 }));
       return {
-        version: 2,
+        version: 3,
         prototype: true,
+        studyProtocolVersion: STUDY_PROTOCOL_VERSION,
         code,
+        demographics: { age: demographics.age, sex: demographics.sex },
+        questionnaires: {
+          bcis: { answers: {}, scores: null, completedAt: null },
+          mcq30: { answers: {}, scores: null, completedAt: null }
+        },
         startedAt: new Date().toISOString(),
         wcstCompletedAt: null,
         completedAt: null,
@@ -1159,9 +1300,194 @@
         testMode: false,
         testModeType: null,
         simulatedDurationMs: null,
-        phase: 'instructions',
+        phase: 'bcis_instructions',
         feedback: null,
         lastSavedAt: new Date().toISOString()
+      };
+    }
+
+
+    function setQuestionnaireLayout(active) {
+      document.body.classList.toggle('questionnaire-active', !!active);
+    }
+
+    function ensureQuestionnaireState() {
+      if (!session.questionnaires) {
+        session.questionnaires = {
+          bcis: { answers: {}, scores: null, completedAt: null },
+          mcq30: { answers: {}, scores: null, completedAt: null }
+        };
+      }
+      if (!session.questionnaires.bcis) session.questionnaires.bcis = { answers: {}, scores: null, completedAt: null };
+      if (!session.questionnaires.mcq30) session.questionnaires.mcq30 = { answers: {}, scores: null, completedAt: null };
+      session.questionnaires.bcis.answers = session.questionnaires.bcis.answers || {};
+      session.questionnaires.mcq30.answers = session.questionnaires.mcq30.answers || {};
+    }
+
+    function renderBCISInstructions() {
+      if (!session) return renderWelcome();
+      ensureQuestionnaireState();
+      setExperimentLayout(false);
+      setQuestionnaireLayout(true);
+      session.phase = 'bcis_instructions';
+      updateAndSave();
+      app.innerHTML =
+        '<section class="questionnaire-intro">' +
+          '<p class="questionnaire-instruction">Инструкции: Ниже приведены утверждения о том, что люди думают и чувствуют. Пожалуйста, прочитайте внимательно каждое предложение. Оцените, насколько Вы согласны с каждым утверждением, вписывая Х в соответствующую колонку напротив каждого утверждения.</p>' +
+          '<div class="actions"><button class="btn btn-primary" id="bcis-begin">Начать</button></div>' +
+        '</section>';
+      document.getElementById('bcis-begin').addEventListener('click', () => {
+        session.phase = 'bcis_questions';
+        updateAndSave();
+        renderQuestionnaire('bcis');
+      });
+    }
+
+    function renderMCQInstructions() {
+      if (!session) return renderWelcome();
+      ensureQuestionnaireState();
+      setExperimentLayout(false);
+      setQuestionnaireLayout(true);
+      session.phase = 'mcq_instructions';
+      updateAndSave();
+      app.innerHTML =
+        '<section class="questionnaire-intro">' +
+          '<p class="questionnaire-instruction">Ниже перечислены убеждения, которых склонны придерживаться люди. Пожалуйста, прочитайте каждое утверждение и отметьте, насколько Вы в целом с ним согласны. Ответьте, пожалуйста, на все вопросы — здесь нет правильных и неправильных ответов.</p>' +
+          '<div class="actions"><button class="btn btn-primary" id="mcq-begin">Начать</button></div>' +
+        '</section>';
+      document.getElementById('mcq-begin').addEventListener('click', () => {
+        session.phase = 'mcq_questions';
+        updateAndSave();
+        renderQuestionnaire('mcq30');
+      });
+    }
+
+    function renderQuestionnaire(kind) {
+      if (!session) return renderWelcome();
+      ensureQuestionnaireState();
+      const isBCIS = kind === 'bcis';
+      const items = isBCIS ? BCIS_ITEMS : MCQ_ITEMS;
+      const options = isBCIS ? BCIS_OPTIONS : MCQ_OPTIONS;
+      const section = isBCIS ? session.questionnaires.bcis : session.questionnaires.mcq30;
+      const prefix = isBCIS ? 'BCIS' : 'MCQ';
+      session.phase = isBCIS ? 'bcis_questions' : 'mcq_questions';
+      setExperimentLayout(false);
+      setQuestionnaireLayout(true);
+      const answered = items.reduce((count, item, index) => count + (section.answers[index + 1] !== undefined && section.answers[index + 1] !== null ? 1 : 0), 0);
+      const rows = items.map((item, index) => {
+        const number = index + 1;
+        const saved = section.answers[number];
+        const cells = options.map((label, optionIndex) => {
+          const value = optionIndex + 1;
+          const checked = Number(saved) === value ? ' checked' : '';
+          return '<label class="question-radio-cell">' +
+            '<input type="radio" name="' + prefix + '_' + number + '" value="' + value + '" data-question-number="' + number + '"' + checked + ' required>' +
+            '<span class="mobile-option-label">' + escapeHtml(label) + '</span>' +
+          '</label>';
+        }).join('');
+        return '<div class="question-row questionnaire-row-anchor" id="' + kind + '-question-' + number + '">' +
+          '<div class="question-prompt"><span class="question-number">' + number + '.</span><span>' + escapeHtml(item) + '</span></div>' +
+          '<div class="question-options">' + cells + '</div></div>';
+      }).join('');
+      const header = '<div class="questionnaire-table-head"><div>Утверждение</div>' +
+        options.map(label => '<div>' + escapeHtml(label) + '</div>').join('') + '</div>';
+      app.innerHTML =
+        '<section class="questionnaire-panel">' +
+          '<div class="questionnaire-top"><div class="questionnaire-progress-label">' + (isBCIS ? 'BCIS' : 'MCQ-30') + '</div>' +
+          '<div class="questionnaire-progress-count" id="questionnaire-progress-count">' + answered + ' из ' + items.length + '</div></div>' +
+          '<div class="questionnaire-progress-track"><div class="questionnaire-progress-fill" id="questionnaire-progress-fill" style="width:' + Math.round(answered / items.length * 100) + '%"></div></div>' +
+          '<form id="questionnaire-form" novalidate><div class="questionnaire-table">' + header + rows + '</div>' +
+          '<div class="questionnaire-error hidden" id="questionnaire-error" role="alert">Ответьте на все утверждения, чтобы продолжить.</div>' +
+          '<div class="questionnaire-actions"><button type="button" class="btn btn-primary" id="questionnaire-continue">' + (isBCIS ? 'К следующему опроснику →' : 'К экспериментам →') + '</button></div></form></section>';
+      document.getElementById('questionnaire-form').addEventListener('change', event => {
+        const input = event.target.closest('input[type="radio"][data-question-number]');
+        if (!input) return;
+        const number = Number(input.dataset.questionNumber);
+        section.answers[number] = Number(input.value);
+        document.getElementById(kind + '-question-' + number)?.classList.remove('is-missing');
+        document.getElementById('questionnaire-error')?.classList.add('hidden');
+        const currentAnswered = items.reduce((count, item, index) => count + (section.answers[index + 1] !== undefined && section.answers[index + 1] !== null ? 1 : 0), 0);
+        document.getElementById('questionnaire-progress-count').textContent = currentAnswered + ' из ' + items.length;
+        document.getElementById('questionnaire-progress-fill').style.width = Math.round(currentAnswered / items.length * 100) + '%';
+        updateAndSave();
+      });
+      document.getElementById('questionnaire-continue').addEventListener('click', () => continueQuestionnaire(kind));
+      updateAndSave();
+    }
+
+    function calculateBCISScores(answers) {
+      const values = Array.from({ length: 15 }, (_, index) => Number(answers[index + 1]));
+      if (values.some(value => !Number.isInteger(value) || value < 1 || value > 4)) return null;
+      const reflectiveness = BCIS_REFLECTIVENESS_ITEMS.reduce((sum, number) => sum + Number(answers[number]), 0);
+      const selfCertainty = BCIS_SELF_CERTAINTY_ITEMS.reduce((sum, number) => sum + Number(answers[number]), 0);
+      return { BCIS_SR: reflectiveness, BCIS_SC: selfCertainty, BCIS_Composite: reflectiveness - selfCertainty };
+    }
+
+    function calculateMCQScores(answers) {
+      const values = Array.from({ length: 30 }, (_, index) => Number(answers[index + 1]));
+      if (values.some(value => !Number.isInteger(value) || value < 1 || value > 4)) return null;
+      const scores = {};
+      Object.entries(MCQ_SCALES).forEach(([key, scale]) => {
+        scores[key] = scale.items.reduce((sum, number) => sum + Number(answers[number]), 0);
+      });
+      scores.MCQ_Total = values.reduce((sum, value) => sum + value, 0);
+      return scores;
+    }
+
+    function continueQuestionnaire(kind) {
+      if (!session) return;
+      ensureQuestionnaireState();
+      const isBCIS = kind === 'bcis';
+      const items = isBCIS ? BCIS_ITEMS : MCQ_ITEMS;
+      const section = isBCIS ? session.questionnaires.bcis : session.questionnaires.mcq30;
+      const missing = [];
+      for (let number = 1; number <= items.length; number++) {
+        if (section.answers[number] === undefined || section.answers[number] === null) missing.push(number);
+      }
+      if (missing.length) {
+        document.querySelectorAll('.question-row.is-missing').forEach(row => row.classList.remove('is-missing'));
+        missing.forEach(number => document.getElementById(kind + '-question-' + number)?.classList.add('is-missing'));
+        document.getElementById('questionnaire-error')?.classList.remove('hidden');
+        const firstMissing = document.getElementById(kind + '-question-' + missing[0]);
+        if (firstMissing) {
+          firstMissing.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          firstMissing.querySelector('input')?.focus({ preventScroll: true });
+        }
+        return;
+      }
+      const scores = isBCIS ? calculateBCISScores(section.answers) : calculateMCQScores(section.answers);
+      if (!scores) return;
+      section.scores = scores;
+      section.completedAt = section.completedAt || new Date().toISOString();
+      updateAndSave();
+      if (isBCIS) {
+        session.phase = 'mcq_instructions';
+        updateAndSave();
+        renderMCQInstructions();
+      } else {
+        session.phase = 'beads_instructions';
+        updateAndSave();
+        renderBeadsInstructions();
+      }
+    }
+
+    function buildQuestionnaireExport() {
+      ensureQuestionnaireState();
+      const bcisAnswers = session.questionnaires.bcis.answers;
+      const mcqAnswers = session.questionnaires.mcq30.answers;
+      const flat = {};
+      for (let number = 1; number <= 15; number++) flat['BCIS_' + number] = bcisAnswers[number] === undefined ? null : Number(bcisAnswers[number]);
+      for (let number = 1; number <= 30; number++) flat['MCQ_' + number] = mcqAnswers[number] === undefined ? null : Number(mcqAnswers[number]);
+      const bcisScores = calculateBCISScores(bcisAnswers);
+      const mcqScores = calculateMCQScores(mcqAnswers);
+      if (bcisScores) Object.assign(flat, bcisScores);
+      if (mcqScores) Object.assign(flat, mcqScores);
+      return {
+        flat,
+        structured: {
+          BCIS: { answers: { ...bcisAnswers }, scores: bcisScores, completedAt: session.questionnaires.bcis.completedAt },
+          MCQ30: { answers: { ...mcqAnswers }, scores: mcqScores, completedAt: session.questionnaires.mcq30.completedAt }
+        }
       };
     }
 
@@ -1171,71 +1497,118 @@
       saveSession();
     }
 
-    function renderWelcome(message = '') {
-      app.innerHTML = `
-        <section class="panel narrow">
-          <div class="eyebrow">Начало исследования</div>
-          <h1>Добро пожаловать</h1>
-          <p class="lead">Для начала работы введите индивидуальный исследовательский шифр, который вы получили от организатора исследования.</p>
-          <form id="code-form">
-            <label class="field-label" for="participant-code">Ваш исследовательский шифр</label>
-            <input class="text-input" id="participant-code" name="code" type="text" autocomplete="off" autocapitalize="characters" maxlength="32" placeholder="Например, A104" required>
-            <p class="hint">Шифр используется для обозначения результатов без указания имени.</p>
-            <div class="actions"><button class="btn btn-primary" type="submit">Продолжить <span aria-hidden="true">→</span></button></div>
-          </form>
-          ${message ? `<div class="notice error" role="alert">${escapeHtml(message)}</div>` : ''}
-          <div class="notice">Это экспериментальный прототип: шифр пока проверяется только по формату, а не по списку выданных участникам кодов. Данные сохраняются только в браузере, на устройстве, с которого проводится тестирование.</div>
-        </section>`;
+    function renderWelcome(message = '', values = {}) {
+      setExperimentLayout(false);
+      setQuestionnaireLayout(false);
+      const codeValue = escapeHtml(values.code || '');
+      const ageValue = escapeHtml(values.age === undefined ? '' : String(values.age));
+      const sexValue = values.sex || '';
+      app.innerHTML =
+        '<section class="panel narrow">' +
+          '<div class="eyebrow">Начало исследования</div><h1>Добро пожаловать</h1>' +
+          '<p class="lead">Для начала введите индивидуальный исследовательский шифр и укажите демографические данные.</p>' +
+          '<form id="code-form">' +
+            '<label class="field-label" for="participant-code">Исследовательский шифр</label>' +
+            '<input class="text-input" id="participant-code" name="code" type="text" autocomplete="off" autocapitalize="characters" maxlength="32" placeholder="Например, A104" value="' + codeValue + '" required>' +
+            '<div class="demographics-grid">' +
+              '<div class="field-group"><label class="field-label" for="participant-age">Возраст</label>' +
+                '<input class="text-input" id="participant-age" name="age" type="number" inputmode="numeric" min="0" max="120" step="1" placeholder="Полных лет" value="' + ageValue + '" required></div>' +
+              '<div class="field-group"><label class="field-label" for="participant-sex">Пол</label>' +
+                '<select class="text-input" id="participant-sex" name="sex" required>' +
+                  '<option value="">Выберите</option>' +
+                  '<option value="female"' + (sexValue === 'female' ? ' selected' : '') + '>Женский</option>' +
+                  '<option value="male"' + (sexValue === 'male' ? ' selected' : '') + '>Мужской</option>' +
+                  '<option value="other"' + (sexValue === 'other' ? ' selected' : '') + '>Другое</option>' +
+                  '<option value="not_specified"' + (sexValue === 'not_specified' ? ' selected' : '') + '>Предпочитаю не указывать</option>' +
+                '</select></div>' +
+            '</div>' +
+            '<div class="actions"><button class="btn btn-primary" type="submit">Продолжить <span aria-hidden="true">→</span></button></div>' +
+          '</form>' +
+          (message ? '<div class="notice error" role="alert">' + escapeHtml(message) + '</div>' : '') +
+          '<div class="notice">Шифр используется для обозначения результатов без указания имени. Данные прототипа сохраняются в браузере на этом устройстве.</div>' +
+        '</section>';
       document.getElementById('code-form').addEventListener('submit', onCodeSubmit);
       document.getElementById('participant-code').focus();
     }
 
     function onCodeSubmit(event) {
       event.preventDefault();
-      const input = document.getElementById('participant-code');
-      const code = input.value.trim().toUpperCase();
-      if (!/^[A-ZА-ЯЁ0-9_-]{3,32}$/.test(code)) {
-        renderWelcome('Проверьте шифр: используйте от 3 до 32 букв, цифр, дефисов или символов подчёркивания.');
+      const codeInput = document.getElementById('participant-code');
+      const ageInput = document.getElementById('participant-age');
+      const sexInput = document.getElementById('participant-sex');
+      const values = {
+        code: codeInput.value.trim().toUpperCase(),
+        age: ageInput.value,
+        sex: sexInput.value
+      };
+      if (!/^[A-ZА-ЯЁ0-9_-]{3,32}$/.test(values.code)) {
+        renderWelcome('Проверьте шифр: используйте от 3 до 32 букв, цифр, дефисов или символов подчёркивания.', values);
         return;
       }
-      if (localStorage.getItem(completeKey(code))) {
-        app.innerHTML = `<section class="panel narrow"><div class="eyebrow">Исследование</div><h2>Этот шифр уже использован</h2><p>В этом браузере уже сохранено завершённое прохождение с данным шифром. Повторный запуск заблокирован.</p><div class="notice warning">Это ограничение действует только в текущем браузере и является частью прототипа.</div><div class="actions"><button class="btn btn-outline" id="back-btn">Вернуться</button></div></section>`;
-        document.getElementById('back-btn').addEventListener('click', () => renderWelcome());
+      const age = Number(values.age);
+      if (values.age === '' || !Number.isInteger(age) || age < 0 || age > 120) {
+        renderWelcome('Укажите возраст полными годами.', values);
         return;
       }
-      const existing = loadSession(code);
-      const currentBeadsProtocol = 'beads_probability_scale_v2_2026-12-04';
-      const legacyBeadsInProgress = existing && existing.phase !== 'finished' && existing.beadsTask &&
-        existing.beadsTask.protocolVersion !== currentBeadsProtocol &&
-        ['beads_testing', 'beads_training', 'beads_series_transition'].includes(existing.phase);
-      if (legacyBeadsInProgress) {
-        app.innerHTML = `<section class="panel narrow"><div class="eyebrow">Обновление процедуры</div><h2>Эту сессию нельзя продолжить</h2><p>Она начата в предыдущей версии Beads Task, где шкала 0–100 не указывала, к какой банке относится оценка. Старые данные сохранены в браузере, но продолжение смешало бы несовместимые показатели.</p><div class="notice warning">Для нового корректного прохождения используйте новый исследовательский шифр. Старый черновик не удалён.</div><div class="actions"><button class="btn btn-outline" id="back-btn">Вернуться</button></div></section>`;
-        document.getElementById('back-btn').addEventListener('click', () => renderWelcome());
+      if (!['female', 'male', 'other', 'not_specified'].includes(values.sex)) {
+        renderWelcome('Выберите вариант пола.', values);
+        return;
+      }
+      if (localStorage.getItem(completeKey(values.code))) {
+        app.innerHTML =
+          '<section class="panel narrow"><div class="eyebrow">Исследование</div><h2>Этот шифр уже использован</h2>' +
+          '<p>В этом браузере уже сохранено завершённое прохождение с данным шифром. Повторный запуск заблокирован.</p>' +
+          '<div class="notice warning">Это ограничение действует только в текущем браузере и является частью прототипа.</div>' +
+          '<div class="actions"><button class="btn btn-outline" id="back-btn">Вернуться</button></div></section>';
+        document.getElementById('back-btn').addEventListener('click', () => renderWelcome('', values));
+        return;
+      }
+
+      const existing = loadSession(values.code);
+      if (existing && existing.phase !== 'finished' &&
+          (existing.studyProtocolVersion !== STUDY_PROTOCOL_VERSION || !existing.questionnaires)) {
+        app.innerHTML =
+          '<section class="panel narrow"><div class="eyebrow">Обновление процедуры</div><h2>Эту сессию нельзя продолжить</h2>' +
+          '<p>Она была начата до добавления BCIS и MCQ-30 и имеет другую последовательность этапов. Старые данные сохранены, но для нового протокола необходимо использовать новый исследовательский шифр.</p>' +
+          '<div class="notice warning">Существующая сессия не удалена и не перезаписана.</div>' +
+          '<div class="actions"><button class="btn btn-outline" id="back-btn">Вернуться</button></div></section>';
+        document.getElementById('back-btn').addEventListener('click', () => renderWelcome('', values));
         return;
       }
       if (existing && existing.phase !== 'finished') {
         session = existing;
-        session.version = 2;
+        session.version = 3;
+        session.demographics = session.demographics || { age: age, sex: values.sex };
+        session.questionnaires = session.questionnaires || {
+          bcis: { answers: {}, scores: null, completedAt: null },
+          mcq30: { answers: {}, scores: null, completedAt: null }
+        };
         session.beadsTask = session.beadsTask || null;
         session.beadsTraining = session.beadsTraining || null;
         session.wcstCompletedAt = session.wcstCompletedAt || null;
         updateAndSave();
-        app.innerHTML = `<section class="panel narrow"><div class="eyebrow">Незавершённая сессия</div><h2>Можно продолжить</h2><p>Для этого шифра уже есть незавершённое прохождение.</p><div class="actions"><button class="btn btn-primary" id="resume-btn">Продолжить</button><button class="btn btn-outline" id="cancel-btn">Назад</button></div></section>`;
+        app.innerHTML =
+          '<section class="panel narrow"><div class="eyebrow">Незавершённая сессия</div><h2>Можно продолжить</h2>' +
+          '<p>Для этого шифра уже есть незавершённое прохождение.</p>' +
+          '<div class="actions"><button class="btn btn-primary" id="resume-btn">Продолжить</button><button class="btn btn-outline" id="cancel-btn">Назад</button></div></section>';
         document.getElementById('resume-btn').addEventListener('click', resumeSession);
-        document.getElementById('cancel-btn').addEventListener('click', () => renderWelcome());
+        document.getElementById('cancel-btn').addEventListener('click', () => renderWelcome('', values));
         return;
       }
-      session = makeSession(code);
+
+      session = makeSession(values.code, { age: age, sex: values.sex });
       updateAndSave();
-      renderInstructions();
+      renderBCISInstructions();
     }
 
     function renderInstructions() {
+      setExperimentLayout(false);
+      setQuestionnaireLayout(false);
       session.phase = 'instructions';
       updateAndSave();
       app.innerHTML = `
         <section class="panel">
-          <div class="eyebrow">Инструкция · Задание 1</div>
+          <div class="eyebrow">Инструкция · Задание 2</div>
           <h2>Задание на сортировку карточек</h2>
           <p>Перед вами будут расположены четыре карточки. Ваша задача — подбирать к одной из них каждую предъявляемую карточку.</p>
           <ul class="instruction-list">
@@ -1447,6 +1820,10 @@
     function resumeSession() {
       unlockFeedbackAudio();
       if (!session) return renderWelcome();
+      if (session.phase === 'bcis_instructions') return renderBCISInstructions();
+      if (session.phase === 'bcis_questions') return renderQuestionnaire('bcis');
+      if (session.phase === 'mcq_instructions') return renderMCQInstructions();
+      if (session.phase === 'mcq_questions') return renderQuestionnaire('mcq30');
       if (session.phase === 'instructions') return renderInstructions();
       if (session.phase === 'feedback' && session.feedback) {
         renderFeedback();
@@ -1607,17 +1984,26 @@
     function buildReport() {
       const wcst = buildWcstReport();
       const beadsTask = buildBeadsSummary();
+      const questionnaireExport = buildQuestionnaireExport();
       return {
-        protocol: 'WCST-128 + Beads Task',
+        protocol: 'BCIS + MCQ-30 + Beads Task + WCST-128',
+        studyProtocolVersion: STUDY_PROTOCOL_VERSION,
         participantCode: session.code,
+        demographics: session.demographics || null,
+        questionnaires: questionnaireExport.structured,
+        ...questionnaireExport.flat,
         startedAt: session.startedAt,
-        wcst,
+        bcisCompletedAt: session.questionnaires?.bcis?.completedAt || null,
+        mcq30CompletedAt: session.questionnaires?.mcq30?.completedAt || null,
         beadsTask,
         beadsTraining: session.beadsTraining ? { completed: !!session.beadsTraining.completed, practiceSteps: 2, excludedFromAnalysis: true } : null,
+        wcst,
         completedAt: session.completedAt,
         testMode: session.testMode ? 'synthetic_wcst_random_answers' : 'manual_participant_responses',
         visibilityEvents: session.visibilityEvents || [],
         summary: {
+          bcisCompleted: !!session.questionnaires?.bcis?.completedAt,
+          mcq30Completed: !!session.questionnaires?.mcq30?.completedAt,
           wcst: wcst.summary,
           beadsSeriesCompleted: beadsTask ? beadsTask.series.filter(item => item && item.completedAt).length : 0,
           beadsTotalDraws: beadsTask ? beadsTask.series.reduce((sum, item) => sum + (item?.draws?.length || 0), 0) : 0,
@@ -1650,12 +2036,11 @@
     function finishWCST() {
       if (!session || session.wcstCompletedAt) return;
       session.wcstCompletedAt = new Date().toISOString();
-      session.phase = 'beads_instructions';
+      session.phase = 'wcst_completed';
       session.feedback = null;
       currentCardOnset = null;
       updateAndSave();
-      setExperimentLayout(false);
-      renderBeadsInstructions();
+      finishSession();
     }
 
     function renderBeadsInstructions() {
@@ -1663,9 +2048,10 @@
       session.phase = 'beads_instructions';
       updateAndSave();
       setExperimentLayout(false);
+      setQuestionnaireLayout(false);
       app.innerHTML = `
         <section class="panel narrow">
-          <div class="eyebrow">Задание 2 · Beads Task</div>
+          <div class="eyebrow">Инструкция · Задание 1 · Beads Task</div>
           <h2>Задача с бусинами</h2>
           <p>Перед вами две банки с бусинами двух цветов. Их составы показаны на экране: в одной банке больше бусин одного цвета, во второй — другого.</p>
           <ul class="beads-instruction-list">
@@ -1863,7 +2249,9 @@
       const task = session.beadsTask;
       if (task.currentSeriesIndex >= BEADS_SERIES_PLAN.length) {
         task.completedAt = task.completedAt || new Date().toISOString();
-        return finishSession();
+        session.phase = 'instructions';
+        updateAndSave();
+        return renderInstructions();
       }
       const index = task.currentSeriesIndex;
       const plan = BEADS_SERIES_PLAN[index];
@@ -2088,7 +2476,9 @@
       if (!session || session.phase !== 'beads_series_transition') return;
       if (session.beadsTask.currentSeriesIndex >= BEADS_SERIES_PLAN.length) {
         session.beadsTask.completedAt = new Date().toISOString();
-        return finishSession();
+        session.phase = 'instructions';
+        updateAndSave();
+        return renderInstructions();
       }
       beginBeadsSeries();
     }
@@ -2129,7 +2519,7 @@
           <div class="finish-icon" aria-hidden="true">✓</div>
           <div class="eyebrow">Исследование завершено</div>
           <h2>Спасибо за участие!</h2>
-          <p>Оба задания завершены. Благодарим за уделённое время.</p>
+          <p>Все этапы исследования завершены. Благодарим за уделённое время.</p>
           ${session.testMode ? '<div class="notice warning"><strong>Тестовая генерация WCST.</strong> Часть ответов была сгенерирована автоматически и не должна использоваться как реальные данные участника.</div>' : ''}
           <div class="metric-grid">
             <div class="metric"><div class="metric-value">${report.wcst.summary.presentedCards}</div><div class="metric-label">Карточек WCST</div></div>
