@@ -2398,7 +2398,7 @@
         bcisCompletedAt: session.questionnaires?.bcis?.completedAt || null,
         mcq30CompletedAt: session.questionnaires?.mcq30?.completedAt || null,
         beadsTask,
-        beadsTraining: session.beadsTraining ? { completed: !!session.beadsTraining.completed, practiceSteps: 3, selectedJar: session.beadsTraining.selectedJar || null, isCorrect: session.beadsTraining.isCorrect ?? null, excludedFromAnalysis: true } : null,
+        beadsTraining: session.beadsTraining ? { completed: !!session.beadsTraining.completed, practiceSteps: session.beadsTraining.stepsPresented || 3, selectedJar: session.beadsTraining.selectedJar || null, isCorrect: session.beadsTraining.isCorrect ?? null, excludedFromAnalysis: true } : null,
         wcst,
         completedAt: session.completedAt,
         testMode: session.testMode ? (session.testModeType || 'synthetic_test_responses') : 'manual_participant_responses',
@@ -2447,16 +2447,67 @@
 
     function renderBeadsInstructions() {
       if (!session) return renderWelcome();
-      session.phase='beads_instructions'; updateAndSave();
-      setExperimentLayout(false); setQuestionnaireLayout(false);
-      app.innerHTML='<section class="panel narrow beads-tutorial-intro"><div class="beads-tutorial-kicker">ЭКСПЕРИМЕНТ 2 · ЗАДАНИЕ «БУСИНЫ»</div><h2>Задание «Бусины»</h2><p>В этом задании нужно определить, из какой из двух банок компьютер вытягивает бусины. Сначала сравните состав банок, затем наблюдайте бусины по очереди и после каждой оценивайте вероятность выбора.</p><div class="beads-intro-highlight"><strong>Важно:</strong> после каждой бусины вы решаете сами — посмотреть следующую или уже выбрать банку. После показа бусина возвращается обратно в ту же банку.</div><p class="beads-tutorial-muted">Сначала пройдите интерактивное обучение из трёх бусин. Оно не попадёт в результаты исследования.</p><div class="actions"><button class="btn btn-primary" id="beads-start-training">Начать обучение →</button></div></section>';
-      document.getElementById('beads-start-training').addEventListener('click',()=>{
-        session.beadsTraining={startedAt:new Date().toISOString(),stepIndex:0,targetJar:'A',steps:[
-          {step:1,beadColor:'B',confidencePct:null,probabilityJarAPct:null,probabilityJarBPct:null,pendingProbabilityJarAPct:50,pendingConfidencePct:50,confidenceRtMs:null,confirmed:false},
-          {step:2,beadColor:'R',confidencePct:null,probabilityJarAPct:null,probabilityJarBPct:null,pendingProbabilityJarAPct:50,pendingConfidencePct:50,confidenceRtMs:null,confirmed:false},
-          {step:3,beadColor:'B',confidencePct:null,probabilityJarAPct:null,probabilityJarBPct:null,pendingProbabilityJarAPct:50,pendingConfidencePct:50,confidenceRtMs:null,confirmed:false}
-        ],completed:false,tutorialVersion:2,excludedFromAnalysis:true};
-        session.phase='beads_training';updateAndSave();renderBeadsTraining();
+      session.phase = 'beads_instructions';
+      updateAndSave();
+      setExperimentLayout(false);
+      setQuestionnaireLayout(false);
+      app.innerHTML =
+        '<section class="panel narrow beads-instruction-panel">' +
+          '<div class="beads-tutorial-kicker">ЭКСПЕРИМЕНТ 2</div>' +
+          '<h2>Задание «Бусины»</h2>' +
+          '<p>Перед вами две банки с бусинами двух цветов. Состав каждой банки показан на экране: в одной банке больше бусин одного цвета, а в другой — другого. Ваша задача — по выпавшим бусинам оценивать, из какой банки компьютер берёт их в этой серии.</p>' +
+          '<div class="beads-how-it-works" aria-label="Схема выполнения задания">' +
+            '<div class="beads-how-title">Как проходит одна серия</div>' +
+            '<div class="beads-flow-banks">' +
+              '<div class="beads-flow-bank"><strong>БАНКА А</strong><span>85 синих · 15 красных</span></div>' +
+              '<div class="beads-flow-bank"><strong>БАНКА Б</strong><span>15 синих · 85 красных</span></div>' +
+            '</div>' +
+            '<div class="beads-flow-arrow">↓ Компьютер случайно выбирает одну банку</div>' +
+            '<div class="beads-hidden-choice"><span class="beads-hidden-icon">?</span><span><strong>Выбор скрыт</strong><small>Вы не узнаёте, какая банка была выбрана</small></span></div>' +
+            '<div class="beads-flow-arrow">↓ Бусины извлекаются по одной с возвращением</div>' +
+            '<div class="beads-flow-steps">' +
+              '<div><b>1</b><strong>Достаёт</strong><small>одну бусину</small></div>' +
+              '<span class="beads-flow-chevron">→</span>' +
+              '<div><b>2</b><strong>Показывает</strong><small>её цвет</small></div>' +
+              '<span class="beads-flow-chevron">→</span>' +
+              '<div><b>3</b><strong>Возвращает</strong><small>в ту же банку</small></div>' +
+            '</div>' +
+            '<div class="beads-flow-arrow">↓ После каждой бусины</div>' +
+            '<div class="beads-flow-decision"><strong>Оцените вероятность</strong><span>Обновите оценку и решите: продолжить наблюдение или выбрать банку</span></div>' +
+          '</div>' +
+          '<ul class="beads-instruction-list">' +
+            '<li>В начале каждой серии компьютер заранее выбирает одну банку — А или Б. В течение всей серии бусины берутся только из неё; выбранная банка не меняется.</li>' +
+            '<li>Бусины извлекаются по одной с возвращением: после показа каждая бусина возвращается в ту же банку. Поэтому состав банок остаётся неизменным в рамках серии.</li>' +
+            '<li>После каждой бусины укажите вероятность того, что компьютер выбрал Банку А. Например, А — 70%, Б — 30%. Эти две вероятности всегда в сумме дают 100%.</li>' +
+            '<li>0% означает, что, по вашей оценке, выбрана Банка Б; 50% — обе банки одинаково вероятны; 100% — выбрана Банка А.</li>' +
+            '<li>После подтверждения оценки вы самостоятельно решаете: вытянуть следующую бусину или остановиться и выбрать Банку А либо Банку Б. Выбирать банку можно после любой бусины.</li>' +
+            '<li>В одной серии можно увидеть не более 20 бусин. Всего в задании 6 серий.</li>' +
+            '<li>Между сериями банки могут поменяться местами, а соотношение бусин в них может измениться. В первых трёх сериях используется соотношение 85:15, в следующих трёх — 60:40. Каждый раз ориентируйтесь на текущие подписи и состав банок.</li>' +
+          '</ul>' +
+          '<p>Перед основным заданием вы пройдёте короткий интерактивный пример максимум из трёх бусин. После каждой бусины вы сможете самостоятельно решить, продолжить или выбрать банку. Пример не войдёт в результаты исследования.</p>' +
+          '<label class="read-check"><input type="checkbox" id="beads-instruction-read"><span>Я прочитал(а) инструкцию и готов(а) к примеру.</span></label>' +
+          '<div class="actions"><button class="btn btn-primary" id="beads-start-training" disabled>Начать пример →</button></div>' +
+        '</section>';
+      const checkbox = document.getElementById('beads-instruction-read');
+      const button = document.getElementById('beads-start-training');
+      checkbox.addEventListener('change', () => button.disabled = !checkbox.checked);
+      button.addEventListener('click', () => {
+        session.beadsTraining = {
+          startedAt: new Date().toISOString(),
+          stepIndex: 0,
+          targetJar: 'A',
+          steps: [
+            { step: 1, beadColor: 'B', confidencePct: null, probabilityJarAPct: null, probabilityJarBPct: null, pendingProbabilityJarAPct: 50, pendingConfidencePct: 50, confidenceRtMs: null, confirmed: false },
+            { step: 2, beadColor: 'R', confidencePct: null, probabilityJarAPct: null, probabilityJarBPct: null, pendingProbabilityJarAPct: 50, pendingConfidencePct: 50, confidenceRtMs: null, confirmed: false },
+            { step: 3, beadColor: 'B', confidencePct: null, probabilityJarAPct: null, probabilityJarBPct: null, pendingProbabilityJarAPct: 50, pendingConfidencePct: 50, confidenceRtMs: null, confirmed: false }
+          ],
+          completed: false,
+          tutorialVersion: 3,
+          excludedFromAnalysis: true
+        };
+        session.phase = 'beads_training';
+        updateAndSave();
+        renderBeadsTraining();
       });
     }
 
@@ -2584,31 +2635,98 @@
     }
 
     function renderBeadsTraining() {
-      if(!session?.beadsTraining)return renderBeadsInstructions();
-      const training=session.beadsTraining;
-      if(training.completed)return renderBeadsTrainingComplete();
-      setExperimentLayout(false);setQuestionnaireLayout(false);session.phase='beads_training';
-      const step=training.steps[training.stepIndex];if(!step)return renderBeadsTrainingComplete();
-      const color=BEAD_COLORS[step.beadColor],plan={ratio:'85:15',majorPercent:85,colorA:'B',colorB:'R',targetColor:'B'};
-      const confirmed=!!step.confirmed,isLast=training.stepIndex===training.steps.length-1;
-      const title=!confirmed?'Шаг '+(training.stepIndex+1)+'. Оцените вероятность':isLast?'Последний шаг. Выберите банку':'Оценка сохранена. Решите, продолжать ли';
-      const description=!confirmed?(training.stepIndex===0?'Синие бусины чаще встречаются в Банке А (85%). Это подсказка в пользу неё, но не гарантия. Укажите свою оценку на шкале.':'Учитывайте все увиденные бусины. Красная чаще встречается в Банке Б, синяя — в Банке А. Передвиньте шкалу и покажите, насколько вероятна Банка А.'):(isLast?'Вы увидели три бусины. Выберите банку, из которой, по вашему мнению, они были вытянуты. В учебном примере компьютер выбрал Банку А.':'Оценка сохранена. В настоящем задании можно остановиться и выбрать банку уже сейчас или получить ещё одну бусину. Для обучения посмотрим следующую.');
-      app.innerHTML='<section class="panel beads-training-page"><div class="beads-training-top"><div><div class="beads-tutorial-kicker">ОБУЧЕНИЕ · ЗАДАНИЕ «БУСИНЫ»</div><h2>Разберём задание на практике</h2></div><div class="beads-training-count">Бусина '+(training.stepIndex+1)+' из 3</div></div><div class="beads-training-progress"><span style="width:'+((training.stepIndex+(confirmed?1:0))/3*100)+'%"></span></div><aside class="beads-coach beads-coach-large" aria-live="polite"><span class="beads-coach-step">'+(training.stepIndex+1)+'<small>/ 3</small></span><div class="beads-coach-copy"><strong>'+title+'</strong><p>'+description+'</p></div></aside><div class="beads-training-section"><div class="beads-section-heading"><span class="beads-section-number">1</span><div><strong>Сравните состав банок</strong><small>В каждой банке 100 бусин, но соотношение цветов разное</small></div></div>'+renderJarPair(plan,'A',0,'training')+'<div class="beads-training-key"><span><i style="background:'+BEAD_COLORS.B.hex+'"></i>Синие — чаще в Банке А</span><span><i style="background:'+BEAD_COLORS.R.hex+'"></i>Красные — чаще в Банке Б</span></div></div><div class="beads-training-section beads-observation '+(!confirmed?'is-active':'')+'"><div class="beads-section-heading"><span class="beads-section-number">2</span><div><strong>Посмотрите на выпавшую бусину</strong><small>После показа бусина возвращается в ту же банку</small></div></div><div class="beads-training-bead-row"><div class="beads-training-current-bead" style="--bead-color:'+color.hex+'"><span></span></div><div><strong>'+color.label+' бусина</strong><small>Наблюдение '+(training.stepIndex+1)+'</small></div></div><div class="beads-training-history-label">Уже увиденные бусины</div>'+beadHistoryMarkup(training.steps.slice(0,training.stepIndex+1))+'</div>'+(!confirmed?'<div class="beads-training-section beads-training-estimate is-active"><div class="beads-section-heading"><span class="beads-section-number">3</span><div><strong>Оцените вероятность</strong><small>Насколько вероятно, что компьютер выбрал Банку А?</small></div></div><div class="beads-confidence beads-tutorial-focus"><label class="beads-confidence-label" for="training-confidence">Передвиньте ползунок и укажите вероятность Банки А</label><div class="beads-slider-row"><div class="beads-slider-control"><output class="beads-slider-value" id="training-slider-value">'+(step.pendingProbabilityJarAPct??50)+'%</output><input class="beads-slider" id="training-confidence" type="range" min="0" max="100" step="1" value="'+(step.pendingProbabilityJarAPct??50)+'"></div></div><div class="beads-training-scale-labels"><span>0% · точно Б</span><span>50% · поровну</span><span>100% · точно А</span></div><div class="beads-confirm"><button class="btn btn-primary beads-training-primary" id="training-confirm">Подтвердить оценку →</button></div></div></div>':'<div class="beads-training-feedback"><span class="beads-feedback-check">✓</span><div><strong>Оценка записана</strong><p>Вы указали '+step.probabilityJarAPct+'% для Банки А и '+step.probabilityJarBPct+'% для Банки Б. В настоящем задании после этого можно продолжить или остановиться и выбрать банку.</p></div></div><div class="beads-training-actions">'+(isLast?'<p class="beads-training-action-hint">Теперь выберите банку — источник бусин.</p><button class="btn btn-primary beads-training-primary" id="training-pick-a">Выбрать Банку А</button><button class="btn btn-outline" id="training-pick-b">Выбрать Банку Б</button>':'<p class="beads-training-action-hint">Для обучения посмотрим ещё одну бусину.</p><button class="btn btn-primary beads-training-primary" id="training-next">Показать следующую бусину →</button>')+'</div>')+'</section>';
-      const slider=document.getElementById('training-confidence');
-      if(slider){
-        const indicator=document.getElementById('training-slider-value');requestAnimationFrame(()=>updateBeadsSliderIndicator(slider,indicator));
-        slider.addEventListener('input',()=>{const p=Number(slider.value);step.pendingProbabilityJarAPct=p;step.pendingConfidencePct=Math.max(p,100-p);updateBeadsSliderIndicator(slider,indicator);updateAndSave();});
-        document.getElementById('training-confirm').addEventListener('click',()=>{if(step.confirmed)return;const p=Number(slider.value);step.probabilityJarAPct=p;step.probabilityJarBPct=100-p;step.confidencePct=Math.max(p,100-p);step.confidenceInMostLikelyJarPct=step.confidencePct;step.pendingProbabilityJarAPct=p;step.pendingConfidencePct=step.confidencePct;step.beliefDirection=p>50?'A':p<50?'B':'equal';step.confidenceRtMs=beadsBeadOnset===null?null:Math.max(0,Math.round(performance.now()-beadsBeadOnset));step.confirmed=true;beadsBeadOnset=null;updateAndSave();renderBeadsTraining();});
-        requestAnimationFrame(()=>requestAnimationFrame(()=>{beadsBeadOnset=performance.now();}));
+      if (!session?.beadsTraining) return renderBeadsInstructions();
+      const training = session.beadsTraining;
+      if (training.completed) return renderBeadsTrainingComplete();
+      setExperimentLayout(false);
+      setQuestionnaireLayout(false);
+      session.phase = 'beads_training';
+      const step = training.steps[training.stepIndex];
+      if (!step) return renderBeadsTrainingComplete();
+      const color = BEAD_COLORS[step.beadColor];
+      const plan = { ratio: '85:15', majorPercent: 85, colorA: 'B', colorB: 'R', targetColor: 'B' };
+      const confirmed = !!step.confirmed;
+      const isLast = training.stepIndex >= training.steps.length - 1;
+      const prompt = confirmed
+        ? 'Вы подтвердили оценку. Теперь самостоятельно решите: завершить серию, выбрав одну из банок, или продолжить наблюдение и получить следующую бусину.'
+        : 'Посмотрите на состав обеих банок и на выпавшую бусину. Передвиньте ползунок, чтобы указать свою оценку вероятности выбора Банки А, затем подтвердите её.';
+      app.innerHTML =
+        '<section class="panel beads-training-page">' +
+          '<div class="beads-training-top"><div><div class="beads-tutorial-kicker">ИНТЕРАКТИВНЫЙ ПРИМЕР · ЗАДАНИЕ «БУСИНЫ»</div><h2>Попробуйте выполнить задание самостоятельно</h2></div><div class="beads-training-count">Бусина ' + (training.stepIndex + 1) + ' из 3</div></div>' +
+          '<div class="beads-training-progress"><span style="width:' + ((training.stepIndex + (confirmed ? 1 : 0)) / 3 * 100) + '%"></span></div>' +
+          '<aside class="beads-coach beads-coach-large" aria-live="polite"><div class="beads-coach-copy"><strong>' + (confirmed ? 'Что делать дальше?' : 'Ваша оценка вероятности') + '</strong><p>' + prompt + '</p></div></aside>' +
+          '<div class="beads-training-section">' +
+            '<div class="beads-section-heading"><span class="beads-section-number">1</span><div><strong>Состав банок</strong><small>Сравните, сколько бусин каждого цвета находится в каждой банке</small></div></div>' +
+            renderJarPair(plan, 'A', 0, 'training') +
+          '</div>' +
+          '<div class="beads-training-section beads-observation">' +
+            '<div class="beads-section-heading"><span class="beads-section-number">2</span><div><strong>Выпавшая бусина</strong><small>После показа бусина возвращается в ту же банку</small></div></div>' +
+            '<div class="beads-training-bead-row"><div class="beads-training-current-bead" style="--bead-color:' + color.hex + '"><span></span></div><div><strong>' + color.label + ' бусина</strong><small>Наблюдение ' + (training.stepIndex + 1) + '</small></div></div>' +
+            '<div class="beads-training-history-label">Последовательность наблюдений</div>' +
+            beadHistoryMarkup(training.steps.slice(0, training.stepIndex + 1)) +
+          '</div>' +
+          (!confirmed
+            ? '<div class="beads-training-section beads-training-estimate"><div class="beads-section-heading"><span class="beads-section-number">3</span><div><strong>Оценка вероятности</strong><small>Какова вероятность, что компьютер выбрал Банку А?</small></div></div>' +
+              '<div class="beads-confidence beads-tutorial-focus"><label class="beads-confidence-label" for="training-confidence">Укажите вероятность выбора Банки А</label>' +
+              '<div class="beads-slider-row"><div class="beads-slider-control"><output class="beads-slider-value" id="training-slider-value">' + (step.pendingProbabilityJarAPct ?? 50) + '%</output>' +
+              '<input class="beads-slider" id="training-confidence" type="range" min="0" max="100" step="1" value="' + (step.pendingProbabilityJarAPct ?? 50) + '"></div></div>' +
+              '<div class="beads-training-scale-labels"><span>0% · Банка Б</span><span>50% · поровну</span><span>100% · Банка А</span></div>' +
+              '<div class="beads-confirm"><button class="btn btn-primary beads-training-primary" id="training-confirm">Подтвердить оценку →</button></div></div></div>'
+            : '<div class="beads-training-feedback"><span class="beads-feedback-check">✓</span><div><strong>Оценка сохранена</strong><p>Теперь сделайте следующий шаг самостоятельно. После оценки можно выбрать одну из банок или продолжить извлечение.</p></div></div>' +
+              '<div class="beads-training-actions"><p class="beads-training-action-hint">Ваше решение</p>' +
+              '<button class="btn btn-outline" id="training-pick-a">Выбрать Банку А</button>' +
+              '<button class="btn btn-outline" id="training-pick-b">Выбрать Банку Б</button>' +
+              (!isLast ? '<button class="btn btn-primary beads-training-primary beads-training-continue" id="training-next">Вытянуть следующую бусину</button>' : '<p class="beads-training-limit">В примере показаны все три бусины. Выберите банку, чтобы завершить серию.</p>') +
+              '</div>') +
+        '</section>';
+
+      const slider = document.getElementById('training-confidence');
+      if (slider) {
+        const indicator = document.getElementById('training-slider-value');
+        requestAnimationFrame(() => updateBeadsSliderIndicator(slider, indicator));
+        slider.addEventListener('input', () => {
+          const probabilityA = Number(slider.value);
+          step.pendingProbabilityJarAPct = probabilityA;
+          step.pendingConfidencePct = Math.max(probabilityA, 100 - probabilityA);
+          updateBeadsSliderIndicator(slider, indicator);
+          updateAndSave();
+        });
+        document.getElementById('training-confirm').addEventListener('click', () => {
+          if (step.confirmed) return;
+          const probabilityA = Number(slider.value);
+          const probabilityB = 100 - probabilityA;
+          step.probabilityJarAPct = probabilityA;
+          step.probabilityJarBPct = probabilityB;
+          step.confidencePct = Math.max(probabilityA, probabilityB);
+          step.confidenceInMostLikelyJarPct = step.confidencePct;
+          step.pendingProbabilityJarAPct = probabilityA;
+          step.pendingConfidencePct = step.confidencePct;
+          step.beliefDirection = probabilityA > 50 ? 'A' : probabilityA < 50 ? 'B' : 'equal';
+          step.confidenceRtMs = beadsBeadOnset === null ? null : Math.max(0, Math.round(performance.now() - beadsBeadOnset));
+          step.confirmed = true;
+          beadsBeadOnset = null;
+          updateAndSave();
+          renderBeadsTraining();
+        });
+        requestAnimationFrame(() => requestAnimationFrame(() => { beadsBeadOnset = performance.now(); }));
       }
-      if(confirmed&&!isLast)document.getElementById('training-next').addEventListener('click',()=>{training.stepIndex++;updateAndSave();renderBeadsTraining();});
-      if(confirmed&&isLast){document.getElementById('training-pick-a').addEventListener('click',()=>completeBeadsTraining('A'));document.getElementById('training-pick-b').addEventListener('click',()=>completeBeadsTraining('B'));}
+      if (confirmed) {
+        document.getElementById('training-pick-a').addEventListener('click', () => completeBeadsTraining('A'));
+        document.getElementById('training-pick-b').addEventListener('click', () => completeBeadsTraining('B'));
+        document.getElementById('training-next')?.addEventListener('click', () => {
+          if (training.stepIndex >= training.steps.length - 1) return;
+          training.stepIndex += 1;
+          updateAndSave();
+          renderBeadsTraining();
+        });
+      }
     }
 
     function completeBeadsTraining(selectedJar) {
       if(!session?.beadsTraining||session.beadsTraining.completed||!['A','B'].includes(selectedJar))return;
       session.beadsTraining.selectedJar=selectedJar;
       session.beadsTraining.isCorrect=selectedJar===(session.beadsTraining.targetJar||'A');
+      session.beadsTraining.stepsPresented=session.beadsTraining.stepIndex+1;
       session.beadsTraining.completed=true;
       session.beadsTraining.completedAt=new Date().toISOString();
       session.beadsTraining.excludedFromAnalysis=true;
@@ -2618,11 +2736,27 @@
     }
 
     function renderBeadsTrainingComplete() {
-      if(!session?.beadsTraining?.completed)return renderBeadsTraining();
-      setExperimentLayout(false);setQuestionnaireLayout(false);
-      const t=session.beadsTraining,selected=t.selectedJar==='A'?'Банку А':'Банку Б',correct=t.isCorrect===true;
-      app.innerHTML='<section class="panel narrow beads-tutorial-complete"><div class="beads-tutorial-kicker">ОБУЧЕНИЕ ЗАВЕРШЕНО</div><h2>'+(correct?'Верно! Вы выбрали нужную банку':'Не совсем — правильный ответ: Банка А')+'</h2><div class="beads-tutorial-result '+(correct?'is-correct':'is-incorrect')+'"><strong>'+(correct?'✓ Правильный выбор':'↻ Запомните логику')+'</strong><span>Ваш ответ: '+selected+'</span><span>В учебном примере компьютер выбрал Банку А</span></div><p>Почему? В Банке А было 85% синих и 15% красных бусин. В Банке Б — наоборот. Вы увидели две синие и одну красную бусину, поэтому такой набор вероятнее получить из Банки А.</p><div class="beads-tutorial-choice">Вы сделали <strong>3 наблюдения</strong>, оценивали вероятность и выбрали источник бусин.</div><p class="beads-tutorial-muted">В основном задании будет 6 серий. Состав банок будет меняться. После каждой бусины вы сможете обновить вероятность, продолжить наблюдение или выбрать банку. Бусины возвращаются в ту же банку.</p><div class="actions"><button class="btn btn-primary" id="beads-start-main">Перейти к заданию →</button></div></section>';
-      document.getElementById('beads-start-main').addEventListener('click',startBeadsTask);
+      if (!session?.beadsTraining?.completed) return renderBeadsTraining();
+      setExperimentLayout(false);
+      setQuestionnaireLayout(false);
+      const training = session.beadsTraining;
+      const selectedLabel = training.selectedJar === 'A' ? 'Банку А' : 'Банку Б';
+      const isCorrect = training.isCorrect === true;
+      const count = training.stepsPresented || (training.stepIndex + 1);
+      app.innerHTML =
+        '<section class="panel narrow beads-tutorial-complete">' +
+          '<div class="beads-tutorial-kicker">ПРИМЕР ЗАВЕРШЁН</div>' +
+          '<h2>' + (isCorrect ? 'Верно! Вы выбрали нужную банку' : 'Не совсем. В этом примере была выбрана Банка А') + '</h2>' +
+          '<div class="beads-tutorial-result ' + (isCorrect ? 'is-correct' : 'is-incorrect') + '">' +
+            '<strong>' + (isCorrect ? '✓ Правильный выбор' : 'Ваш выбор не совпал с выбором компьютера') + '</strong>' +
+            '<span>Ваш ответ: ' + selectedLabel + '</span>' +
+            '<span>В учебной серии компьютер выбрал Банку А</span>' +
+          '</div>' +
+          '<p>Вы увидели ' + count + ' ' + (count === 1 ? 'бусину' : count < 5 ? 'бусины' : 'бусин') + ', оценили вероятность и самостоятельно решили, продолжить наблюдение или выбрать банку. Именно так устроена основная методика.</p>' +
+          '<p class="beads-tutorial-muted">В основном задании будет 6 серий. В каждой серии компьютер заранее выбирает одну банку. После каждой бусины вы обновляете оценку и самостоятельно решаете, продолжать или остановиться. Состав банок и их расположение могут меняться между сериями. Бусины возвращаются в ту же банку.</p>' +
+          '<div class="actions"><button class="btn btn-primary" id="beads-start-main">Перейти к заданию →</button></div>' +
+        '</section>';
+      document.getElementById('beads-start-main').addEventListener('click', startBeadsTask);
     }
 
     function startBeadsTask() {
