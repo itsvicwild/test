@@ -1184,6 +1184,29 @@
     }
 
 
+    .test-menu-panel{max-width:780px;margin:0 auto;}
+    .test-menu-panel h2{text-align:center;margin:0 0 8px;}
+    .test-menu-panel .beads-tutorial-kicker{text-align:center;}
+    .test-menu-lead{text-align:center;max-width:620px;margin:0 auto 18px;color:#d9d0e5;}
+    .test-menu-list{display:grid;gap:9px;margin:18px 0;}
+    .test-menu-item{width:100%;display:flex;align-items:center;gap:12px;padding:13px 14px;text-align:left;border:1px solid rgba(214,198,255,.2);border-radius:15px;background:rgba(214,198,255,.055);color:#f7f3ff;cursor:pointer;transition:background .18s,border-color .18s,transform .18s;}
+    .test-menu-item:not(:disabled):hover{background:rgba(214,198,255,.12);border-color:rgba(214,198,255,.48);transform:translateY(-1px);}
+    .test-menu-item:disabled{opacity:.62;cursor:default;}
+    .test-menu-icon{flex:0 0 34px;width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:rgba(214,198,255,.14);font-weight:900;color:#e3d6ff;}
+    .test-menu-item.is-done .test-menu-icon{background:rgba(135,220,174,.14);color:#a7e5bf;}
+    .test-menu-copy{min-width:0;display:grid;gap:3px;flex:1;}
+    .test-menu-copy strong{font-size:14px;line-height:1.25;}
+    .test-menu-copy small{font-size:11px;line-height:1.35;color:#c5bbd2;}
+    .test-menu-status{font-size:11px;color:#d5c7f5;white-space:nowrap;}
+    .test-menu-item.is-done .test-menu-status{color:#a7e5bf;}
+    .test-menu-finish{justify-content:center;margin-top:18px;}
+    .beads-choice-explainer{flex:1 0 100%;text-align:center;color:#d4cadd;font-size:12px;line-height:1.4;padding:2px 8px 7px;}
+    .beads-guide-arrows{display:flex;justify-content:center;align-items:center;min-height:25px;margin:3px auto 1px;color:#e2d5ff;font-size:11px;font-weight:800;text-align:center;}
+    .beads-guide-arrows span{display:inline-flex;align-items:center;gap:7px;animation:beads-guide-bob 1.15s ease-in-out infinite;}
+    @keyframes beads-guide-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+    @media(prefers-reduced-motion:reduce){.beads-guide-arrows span{animation:none;}}
+    @media(max-width:600px){.test-menu-item{gap:9px;padding:11px 10px;}.test-menu-icon{flex-basis:30px;width:30px;height:30px;}.test-menu-copy strong{font-size:13px;}.test-menu-copy small{font-size:10px;}.test-menu-status{font-size:10px;}}
+
     /* Guided Beads tutorial: contextual prompts replace the static instruction sheet. */
     .beads-tutorial-intro,.beads-tutorial-complete{max-width:780px;text-align:center;}
     .beads-tutorial-kicker{margin-bottom:12px;color:#d5c7f5;font-size:11px;font-weight:900;letter-spacing:.12em;}
@@ -1783,15 +1806,9 @@
       section.scores = scores;
       section.completedAt = section.completedAt || new Date().toISOString();
       updateAndSave();
-      if (isBCIS) {
-        session.phase = 'mcq_instructions';
-        updateAndSave();
-        renderMCQInstructions();
-      } else {
-        session.phase = 'beads_instructions';
-        updateAndSave();
-        renderBeadsInstructions();
-      }
+      if(session.testCode){renderTestMenu();}
+      else if(isBCIS){session.phase='mcq_instructions';updateAndSave();renderMCQInstructions();}
+      else{session.phase='instructions';updateAndSave();renderInstructions();}
     }
 
     function buildQuestionnaireExport() {
@@ -1818,6 +1835,19 @@
       if (!session) return;
       session.lastSavedAt = new Date().toISOString();
       saveSession();
+    }
+
+    function renderTestMenu() {
+      if(!session?.testCode)return renderWelcome();
+      setExperimentLayout(false);setQuestionnaireLayout(false);
+      session.phase='test_menu';updateAndSave();
+      const b=!!session.questionnaires?.bcis?.completedAt,m=!!session.questionnaires?.mcq30?.completedAt,w=!!session.wcstCompletedAt,d=!!session.beadsTask?.completedAt;
+      const item=(id,title,detail,done)=>'<button type="button" class="test-menu-item'+(done?' is-done':'')+'" data-test-task="'+id+'"'+(done?' disabled':'')+'><span class="test-menu-icon">'+(done?'✓':'→')+'</span><span class="test-menu-copy"><strong>'+title+'</strong><small>'+detail+'</small></span><span class="test-menu-status">'+(done?'Пройдено':'Открыть')+'</span></button>';
+      app.innerHTML='<section class="panel test-menu-panel"><div class="beads-tutorial-kicker">ТЕСТОВЫЙ РЕЖИМ</div><h2>Выберите задание</h2><p class="test-menu-lead">Можно запускать методики по отдельности и в любом порядке. После завершения каждого задания вы вернётесь сюда.</p><div class="test-menu-list">'+
+        item('bcis','BCIS','Опросник убеждений о собственном мышлении',b)+item('mcq30','MCQ-30','Опросник метакогнитивных убеждений',m)+item('wcst','Висконсинский тест','Сортировка карточек и обратная связь',w)+item('beads','Задание с бусинами','Оценка вероятности · обязательный интерактивный туториал',d)+
+        '</div><div class="actions test-menu-finish"><button class="btn btn-outline" id="test-finish">Завершить тестирование и выгрузить протокол</button></div><p class="beads-tutorial-muted">Данные этого режима тестовые и не предназначены для исследовательского анализа.</p></section>';
+      document.querySelectorAll('[data-test-task]').forEach(button=>button.addEventListener('click',()=>{const t=button.dataset.testTask;if(t==='bcis')return renderBCISInstructions();if(t==='mcq30')return renderMCQInstructions();if(t==='wcst')return renderInstructions();if(t==='beads')return renderBeadsInstructions();}));
+      document.getElementById('test-finish').addEventListener('click',finishSession);
     }
 
     function renderWelcome(message = '', values = {}) {
@@ -1929,7 +1959,7 @@
         sex: ['female', 'male'].includes(sexValue) ? sexValue : null
       }, testCode);
       updateAndSave();
-      renderBCISInstructions();
+      if(testCode)renderTestMenu();else renderBCISInstructions();
     }
 
     function renderInstructions() {
@@ -2153,6 +2183,7 @@
     function resumeSession() {
       unlockFeedbackAudio();
       if (!session) return renderWelcome();
+      if(session.phase==='test_menu')return renderTestMenu();
       if (session.phase === 'bcis_instructions') return renderBCISInstructions();
       if (session.phase === 'bcis_questions') return renderQuestionnaire('bcis');
       if (session.phase === 'mcq_instructions') return renderMCQInstructions();
@@ -2377,7 +2408,7 @@
       session.feedback = null;
       currentCardOnset = null;
       updateAndSave();
-      finishSession();
+      if(session.testCode)renderTestMenu();else renderBeadsInstructions();
     }
 
     function renderBeadsInstructions() {
@@ -2392,9 +2423,7 @@
           '<h2>Давайте попробуем на практике</h2>' +
           '<p>Сейчас вы пройдёте короткий пример прямо в задании. Я буду подсказывать в нужный момент — заранее запоминать правила не нужно.</p>' +
           '<p class="beads-tutorial-muted">Ответы из этого примера не попадут в результаты исследования.</p>' +
-          '<div class="actions"><button class="btn btn-primary" id="beads-start-training">Начать пример →</button>' +
-          (session.testCode ? '<button class="btn btn-tonal" id="beads-random-answers">Случайные ответы</button>' : '') +
-          '</div></section>';
+          '<div class="actions"><button class="btn btn-primary" id="beads-start-training">Начать пример →</button></div></section>';
       document.getElementById('beads-start-training').addEventListener('click', () => {
         session.beadsTraining = {
           startedAt: new Date().toISOString(), stepIndex: 0,
@@ -2408,7 +2437,7 @@
         updateAndSave();
         renderBeadsTraining();
       });
-      document.getElementById('beads-random-answers')?.addEventListener('click', generateRandomBeadsAnswers);
+      // Random simulation is available only after the mandatory tutorial, inside the actual task.
     }
 
     function buildJarComposition(plan, targetJar, jarName) {
@@ -2546,19 +2575,18 @@
       const confirmed=step.confirmed;
       app.innerHTML =
         '<section class="beads-panel">' +
-          '<div class="beads-head"><div class="beads-progress">Пример · шаг '+(training.stepIndex+1)+' из 2</div><div class="training-tag">ТРЕНИРОВКА</div>' +
-          (session.testCode ? '<button class="btn btn-tonal random-answers-btn" id="beads-random-answers">Случайные ответы</button>' : '') +
-          '</div>' +
+          '<div class="beads-head"><div class="beads-progress">Пример · шаг '+(training.stepIndex+1)+' из 2</div><div class="training-tag">ТРЕНИРОВКА</div></div>' +
           beadsCoachMarkup(training.stepIndex,confirmed) +
+          (training.stepIndex===0?'<div class="beads-guide-arrows"><span>↓ Изучите состав обеих банок</span></div>':'')+
           renderJarPair(plan,'A',0,'training') +
           '<div class="beads-stimulus"><span class="bead-current" style="background:'+color.hex+'"></span><span class="bead-color-name">'+color.label+'</span></div>' +
           beadHistoryMarkup(training.steps.slice(0,training.stepIndex+1)) +
           (!confirmed
-            ? '<div class="beads-confidence beads-tutorial-focus"><label class="beads-confidence-label" for="training-confidence">Какова вероятность, что компьютер выбрал Банку А?</label>' +
+            ? '<div class="beads-guide-arrows"><span>↓ Передвиньте ползунок и подтвердите оценку</span></div><div class="beads-confidence beads-tutorial-focus"><label class="beads-confidence-label" for="training-confidence">Какова вероятность, что компьютер выбрал Банку А?</label>' +
               '<div class="beads-slider-row"><div class="beads-slider-control"><output class="beads-slider-value" id="training-slider-value" aria-live="polite">'+(step.pendingProbabilityJarAPct ?? 50)+'%</output>' +
               '<input class="beads-slider" id="training-confidence" type="range" min="0" max="100" step="1" value="'+(step.pendingProbabilityJarAPct ?? 50)+'"></div></div>' +
               '<div class="beads-confirm"><button class="btn btn-primary" id="training-confirm">Подтвердить оценку</button></div></div>'
-            : '<div class="beads-actions beads-tutorial-focus">' +
+            : '<div class="beads-guide-arrows"><span>↓ Выберите банку, если уже уверены</span></div><div class="beads-actions beads-tutorial-focus">' +
               (training.stepIndex===0
                 ? '<button class="btn btn-primary beads-continue" id="training-next">Показать следующую бусину →</button>'
                 : '<button class="btn btn-outline" id="training-pick-a">Выбрать Банку А</button><button class="btn btn-outline" id="training-pick-b">Выбрать Банку Б</button>') +
@@ -2602,7 +2630,7 @@
         document.getElementById('training-pick-a').addEventListener('click',()=>completeBeadsTraining('A'));
         document.getElementById('training-pick-b').addEventListener('click',()=>completeBeadsTraining('B'));
       }
-      document.getElementById('beads-random-answers')?.addEventListener('click',generateRandomBeadsAnswers);
+      // Tutorial steps must be completed manually, including in test mode.
     }
 
     function completeBeadsTraining(selectedJar) {
@@ -2633,6 +2661,7 @@
     }
 
     function startBeadsTask() {
+      if(!session?.beadsTraining?.completed)return renderBeadsInstructions();
       session.beadsTask = {
         protocol: 'draws_to_decision_with_sequential_probability_estimates',
         protocolVersion: 'beads_probability_scale_v2_2026-12-04',
@@ -2652,7 +2681,7 @@
     }
 
     function generateRandomBeadsAnswers() {
-      if (!session?.testCode) return;
+      if(!session?.testCode||!session?.beadsTraining?.completed)return;
       const accepted = window.confirm('Сгенерировать случайные ответы для тренировочного примера и всех шести серий Beads Task? Результаты будут помечены как тестовые.');
       if (!accepted) return;
       const now = new Date().toISOString();
@@ -2831,6 +2860,7 @@
     }
 
     function renderBeadsTesting(resumed = false) {
+      if(!session?.beadsTraining?.completed)return renderBeadsInstructions();
       if (!session?.beadsTask) return renderBeadsInstructions();
       const task = session.beadsTask;
       const index = task.currentSeriesIndex;
@@ -2874,8 +2904,9 @@
             </div>` : isAwaitingAction ? `
             <div class="beads-actions">
               ${step.stepNumber < 20 ? '<button class="btn btn-primary beads-continue" id="beads-next">Вытянуть следующую бусину</button>' : ''}
-              <button class="btn btn-outline" id="beads-choose-a">Остановить · Банка А</button>
-              <button class="btn btn-outline" id="beads-choose-b">Остановить · Банка Б</button>
+              <div class="beads-choice-explainer">Если вы уже уверены, из какой банки взяты бусины, выберите её. Если хотите получить больше информации — вытяните следующую бусину.</div>
+              <button class="btn btn-outline" id="beads-choose-a">Выбрать Банку А</button>
+              <button class="btn btn-outline" id="beads-choose-b">Выбрать Банку Б</button>
             </div>` : !step ? `
             <div class="beads-start"><button class="btn btn-primary" id="beads-draw-first">Вытянуть бусину</button></div>` : ''}
         </section>`;
@@ -3030,9 +3061,8 @@
       if (!session || session.phase !== 'beads_series_transition') return;
       if (session.beadsTask.currentSeriesIndex >= BEADS_SERIES_PLAN.length) {
         session.beadsTask.completedAt = new Date().toISOString();
-        session.phase = 'instructions';
-        updateAndSave();
-        return renderInstructions();
+        if(session.testCode){session.phase='test_menu';updateAndSave();return renderTestMenu();}
+        session.phase='finished';updateAndSave();return finishSession();
       }
       beginBeadsSeries();
     }
