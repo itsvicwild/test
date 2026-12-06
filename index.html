@@ -1362,6 +1362,8 @@
     @keyframes beads-toast-in{from{opacity:0;transform:translate(-50%,-9px)}to{opacity:1;transform:translate(-50%,0)}}
     @media(max-width:680px){.beads-transition-toast{top:max(50px,calc(env(safe-area-inset-top) + 42px));width:calc(100vw - 22px);}.beads-transition-toast-item{padding:10px 12px;font-size:12px;}}
     @media(prefers-reduced-motion:reduce){.beads-transition-toast{animation:none;}.beads-transition-toast.is-leaving{transition:none;}}
+    .jar-ratio-label{display:inline-flex;align-items:center;padding:0;border:0!important;border-radius:0;color:#d4cbdf!important;background:transparent!important;font-weight:650;line-height:1.25;}
+    @media(max-width:680px){.jar-ratio-label{font-size:10px;}}
 </style>
 </head>
 <body>
@@ -2589,8 +2591,8 @@
           '<div class="jar-name">БАНКА ' + displayName + '</div>' +
           jarSvg(composition, variant, prefix + '-' + jarName) +
           '<div class="jar-ratio">' +
-            '<span class="jar-ratio-dominant" style="--bead-accent:' + dominant.hex + '">' + dominant.genitivePlural + ' ' + composition.dominantPercent + '%</span>' +
-            '<span class="jar-ratio-minor">' + minor.genitivePlural + ' ' + composition.minorPercent + '%</span>' +
+            '<span class="jar-ratio-label">' + dominant.genitivePlural + ' ' + composition.dominantPercent + '%</span>' +
+            '<span class="jar-ratio-label">' + minor.genitivePlural + ' ' + composition.minorPercent + '%</span>' +
           '</div></div>';
       }).join('');
       return '<div class="beads-jars">' + html + '</div>';
@@ -2797,15 +2799,21 @@
       session.beadsTraining = {
         startedAt: now,
         completedAt: now,
-        stepIndex: 1,
+        stepIndex: 2,
+        stepsPresented: 3,
+        targetJar: 'A',
+        selectedJar: Math.random() < 0.5 ? 'A' : 'B',
         completed: true,
         excludedFromAnalysis: true,
         synthetic: true,
+        tutorialVersion: 3,
         steps: [
           { step: 1, beadColor: 'B', synthetic: true, confirmed: true, confidenceRtMs: randomInt(350,1800) },
-          { step: 2, beadColor: 'R', synthetic: true, confirmed: true, confidenceRtMs: randomInt(350,1800) }
+          { step: 2, beadColor: 'R', synthetic: true, confirmed: true, confidenceRtMs: randomInt(350,1800) },
+          { step: 3, beadColor: 'B', synthetic: true, confirmed: true, confidenceRtMs: randomInt(350,1800) }
         ]
       };
+      session.beadsTraining.isCorrect = session.beadsTraining.selectedJar === session.beadsTraining.targetJar;
       session.beadsTraining.steps.forEach(step => {
         const pA = randomInt(0,100);
         step.probabilityJarAPct = pA;
@@ -3147,16 +3155,10 @@
       }
       const choiceButton = document.getElementById(action === 'A' ? 'beads-choose-a' : 'beads-choose-b');
       const otherButton = document.getElementById(action === 'A' ? 'beads-choose-b' : 'beads-choose-a');
-      const composition = action === 'A' ? record.jarA : record.jarB;
-      const accent = BEAD_COLORS[composition.dominantColor].hex;
-      if (choiceButton) {
-        choiceButton.style.setProperty('--choice-glow', accent);
-        choiceButton.classList.add('beads-choice-selected');
-        choiceButton.disabled = true;
-      }
+      if (choiceButton) choiceButton.disabled = true;
       if (otherButton) otherButton.disabled = true;
       updateAndSave();
-      window.setTimeout(() => finishBeadsSeries(action), 360);
+      window.setTimeout(() => finishBeadsSeries(action), 180);
     }
 
     function finishBeadsSeries(selectedJar) {
