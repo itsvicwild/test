@@ -3539,9 +3539,10 @@
       if (!session.testCode) {
         try { localStorage.setItem(completeKey(session.code), session.completedAt); }
         catch (error) { console.error('Не удалось отметить завершение', error); }
+        const uploadPromise = submitResearchResults();
         renderFinishScreen();
         try {
-          await submitResearchResults();
+          await uploadPromise;
         } catch (error) {
           session.serverSubmission = {
             status: 'failed',
