@@ -24,6 +24,7 @@ Region: eu-west-1
 - 20261206195951 — fix_review_status_and_admin_indexes
 - 20261206200603 — add_psychologist_detail_views
 - 20261206201055 — shared_admin_access_without_user_accounts
+- 20261206201700 — change_shared_admin_passphrase_to_jarik
 
 ## Security
 
