@@ -1450,6 +1450,21 @@
     ];
 
     const STUDY_PROTOCOL_VERSION = 'bcis_mcq30_beads_wcst_v1_2026-12-06';
+    const RESEARCH_BACKEND = Object.freeze({
+      url: 'https://wxfzoceecprlbpitotoj.supabase.co',
+      publishableKey: 'sb_publishable_03EaC-pR6pNeVUWpAULbsw_y-4o4DGK',
+      submitFunction: 'submit-study-results'
+    });
+
+    function createClientSessionId() {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+      const bytes = new Uint8Array(16);
+      window.crypto.getRandomValues(bytes);
+      bytes[6] = (bytes[6] & 0x0f) | 0x40;
+      bytes[8] = (bytes[8] & 0x3f) | 0x80;
+      const hex = Array.from(bytes, value => value.toString(16).padStart(2, '0')).join('');
+      return hex.slice(0,8) + '-' + hex.slice(8,12) + '-' + hex.slice(12,16) + '-' + hex.slice(16,20) + '-' + hex.slice(20);
+    }
 
     // BCIS: wording and response columns transcribed from supplied BCIS_rus.doc.
     // Values 1-4 follow the left-to-right order of the printed response columns.
@@ -1679,6 +1694,8 @@
         version: 4,
         prototype: true,
         studyProtocolVersion: STUDY_PROTOCOL_VERSION,
+        clientSessionId: createClientSessionId(),
+        serverSubmission: { status: 'not_sent' },
         code,
         testCode: !!testCode,
         runId,
@@ -1990,7 +2007,8 @@
           renderWelcome('Выберите пол.', values);
           return;
         }
-        if (localStorage.getItem(completeKey(code))) {
+        const savedSession = loadSession(code);
+        if (localStorage.getItem(completeKey(code)) && !(savedSession && savedSession.phase === 'finished' && savedSession.serverSubmission?.status !== 'sent')) {
           app.innerHTML =
             '<section class="panel narrow"><div class="eyebrow">Исследование</div><h2>Этот шифр уже использован</h2>' +
             '<p>В этом браузере уже сохранено завершённое прохождение с данным шифром. Повторный запуск заблокирован.</p>' +
@@ -2002,6 +2020,12 @@
       }
 
       const existing = testCode ? null : loadSession(code);
+      if (existing && existing.phase === 'finished' && !testCode && existing.serverSubmission?.status !== 'sent') {
+        session = existing;
+        session.serverSubmission = session.serverSubmission || { status: 'failed', message: 'Отправка ещё не подтверждена.' };
+        renderFinishScreen();
+        return;
+      }
       if (existing && existing.phase !== 'finished' &&
           (existing.studyProtocolVersion !== STUDY_PROTOCOL_VERSION || !existing.questionnaires)) {
         app.innerHTML =
@@ -2016,6 +2040,8 @@
       if (existing && existing.phase !== 'finished') {
         session = existing;
         session.version = 4;
+        session.clientSessionId = session.clientSessionId || createClientSessionId();
+        session.serverSubmission = session.serverSubmission || { status: 'not_sent' };
         session.demographics = session.demographics || { age: ageValue, sex: sexValue };
         session.questionnaires = session.questionnaires || {
           bcis: { answers: {}, scores: null, completedAt: null },
@@ -2472,6 +2498,216 @@
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
+    }
+
+    function buildResearchSubmissionPayload() {
+      if (!session) throw new Error('Нет активной исследовательской сессии.');
+      ensureQuestionnaireState();
+      const syntheticFlags = session.syntheticData || {};
+      const hasSyntheticData = !!(
+        syntheticFlags.questionnaires?.length ||
+        syntheticFlags.beadsTask ||
+        syntheticFlags.wcst
+      );
+      return {
+        clientSessionId: session.clientSessionId || (session.clientSessionId = createClientSessionId()),
+        participantCode: session.code,
+        demographics: session.demographics || null,
+        studyProtocolVersion: STUDY_PROTOCOL_VERSION,
+        startedAt: session.startedAt,
+        completedAt: session.completedAt,
+        testCodeMode: !!session.testCode,
+        testMode: !!session.testMode,
+        testRunId: session.runId || null,
+        syntheticData: hasSyntheticData ? syntheticFlags : null,
+        bcisAnswers: Array.from({ length: 15 }, (_, index) => Number(session.questionnaires.bcis.answers[index + 1])),
+        mcq30Answers: Array.from({ length: 30 }, (_, index) => Number(session.questionnaires.mcq30.answers[index + 1])),
+        wcstStartedAt: session.testStartedAt || null,
+        wcstCompletedAt: session.wcstCompletedAt || null,
+        wcstTrials: (session.trials || []).map(trial => ({
+          categoryBlock: trial.categoryBlock,
+          responseCategory: trial.responseCategory,
+          reactionTimeMs: trial.reactionTimeMs
+        })),
+        beadsSeries: (session.beadsTask?.series || []).map(item => item ? ({
+          seriesNumber: item.seriesNumber,
+          ratio: item.ratio,
+          majorPercent: item.majorPercent,
+          targetJar: item.targetJar,
+          selectedJar: item.selectedJar,
+          draws: (item.draws || []).map(draw => ({
+            stepNumber: draw.stepNumber,
+            beadColor: draw.beadColor,
+            probabilityJarAPct: draw.probabilityJarAPct,
+            action: draw.action
+          }))
+        }) : null)
+      };
+    }
+
+    async function submitResearchResults() {
+      if (!session || session.testCode) throw new Error('Тестовый протокол нельзя отправить в исследовательскую базу.');
+      if (session.serverSubmission?.status === 'sent') return session.serverSubmission;
+      const payload = buildResearchSubmissionPayload();
+      session.serverSubmission = { status: 'sending', startedAt: new Date().toISOString() };
+      updateAndSave();
+
+      const response = await fetch(RESEARCH_BACKEND.url + '/functions/v1/' + RESEARCH_BACKEND.submitFunction, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': RESEARCH_BACKEND.publishableKey
+        },
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.ok) {
+        const error = new Error(result.message || 'Сервер не подтвердил сохранение результатов.');
+        error.code = result.code || 'UPLOAD_FAILED';
+        throw error;
+      }
+
+      session.serverSubmission = {
+        status: 'sent',
+        serverId: result.sessionId || null,
+        alreadySubmitted: !!result.alreadySubmitted,
+        submittedAt: new Date().toISOString()
+      };
+      updateAndSave();
+      return session.serverSubmission;
+    }
+
+    function buildPsychologistSummaryExport() {
+      const questionnaireExport = buildQuestionnaireExport();
+      const bcisScores = calculateBCISScores(session.questionnaires.bcis.answers);
+      const mcqScores = calculateMCQScores(session.questionnaires.mcq30.answers);
+      const wcst = buildWcstReport();
+      const beads = buildBeadsSummary();
+      return {
+        'Исследование': {
+          'Версия протокола': STUDY_PROTOCOL_VERSION,
+          'Начало прохождения': session.startedAt,
+          'Завершение прохождения': session.completedAt,
+          'Статус отправки на сервер': session.serverSubmission?.status === 'sent' ? 'Сохранено' : 'Не подтверждено'
+        },
+        'Участник': {
+          'Шифр': session.code,
+          'Возраст': session.demographics?.age ?? null,
+          'Пол': session.demographics?.sex === 'female' ? 'Женский' : session.demographics?.sex === 'male' ? 'Мужской' : null
+        },
+        'BCIS': {
+          'Саморефлексия': bcisScores?.BCIS_SR ?? null,
+          'Самоуверенность': bcisScores?.BCIS_SC ?? null,
+          'Композитный индекс': bcisScores?.BCIS_Composite ?? null,
+          'Ответы по пунктам 1–15': Array.from({ length: 15 }, (_, index) => Number(session.questionnaires.bcis.answers[index + 1]))
+        },
+        'MCQ-30': {
+          'Позитивные убеждения о беспокойстве': mcqScores?.MCQ_POS ?? null,
+          'Негативные убеждения о беспокойстве': mcqScores?.MCQ_NEG ?? null,
+          'Недоверие к памяти и когнитивным функциям': mcqScores?.MCQ_CC ?? null,
+          'Потребность в контроле мыслей': mcqScores?.MCQ_NC ?? null,
+          'Внимательность к собственному мышлению': mcqScores?.MCQ_CSC ?? null,
+          'Общий балл': mcqScores?.MCQ_Total ?? null,
+          'Ответы по пунктам 1–30': Array.from({ length: 30 }, (_, index) => Number(session.questionnaires.mcq30.answers[index + 1]))
+        },
+        'WCST-128': {
+          'Предъявлено карточек': wcst.summary.presentedCards,
+          'Правильные ответы': wcst.correctResponses,
+          'Все ошибки': wcst.totalErrors,
+          'Персеверативные ответы': wcst.perseverativeResponses,
+          'Персеверативные ошибки': wcst.perseverativeErrors,
+          'Неперсеверативные ошибки': wcst.nonPerseverativeErrors,
+          'Завершённые категории': wcst.completedCategories,
+          'Среднее время ответа, мс': wcst.meanReactionTimeMs,
+          'Медианное время ответа, мс': wcst.medianReactionTimeMs,
+          'Метод подсчёта': wcst.scoringVersion
+        },
+        'Beads Task': {
+          'Завершённые серии': beads?.series.filter(item => item && item.completedAt).length || 0,
+          'Правильные решения из 6': beads?.series.filter(item => item && item.isCorrect).length || 0,
+          'Серии': (beads?.series || []).map(item => item ? ({
+            'Серия': item.seriesNumber,
+            'Соотношение': item.ratio,
+            'Число извлечений': item.drawsToDecision,
+            'Начальная оценка вероятности А, %': item.initialProbabilityJarAPct,
+            'Финальная оценка вероятности А, %': item.finalProbabilityJarAPct,
+            'Изменение оценки А, п.п.': (item.finalProbabilityJarAPct ?? 0) - (item.initialProbabilityJarAPct ?? 0),
+            'Выбранная банка': item.selectedJar,
+            'Правильность': item.isCorrect ? 'Верно' : 'Неверно',
+            'Последовательность наблюдений': (item.draws || []).map(draw => ({
+              'Номер шага': draw.stepNumber,
+              'Цвет бусины': draw.beadColor,
+              'Вероятность банки А, %': draw.probabilityJarAPct
+            }))
+          }) : null).filter(Boolean)
+        }
+      };
+    }
+
+    function downloadPsychologistSummary() {
+      const summary = buildPsychologistSummaryExport();
+      const blob = new Blob([JSON.stringify(summary, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'исследование_' + session.code + '_сводка.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function renderFinishScreen() {
+      if (!session) return renderWelcome();
+      setExperimentLayout(false);
+      setQuestionnaireLayout(false);
+      document.body.classList.remove('welcome-active');
+      const isTest = !!session.testCode || !!session.testMode;
+      const status = session.serverSubmission?.status || 'not_sent';
+      let syncNotice = '';
+      if (isTest) {
+        syncNotice = '<div class="notice warning"><strong>Тестовый режим.</strong> Этот протокол не отправлялся на сервер и не войдёт в исследовательскую выборку.</div>';
+      } else if (status === 'sent') {
+        syncNotice = '<div class="notice success"><strong>Результаты сохранены на сервере.</strong> Исследовательский протокол принят.</div>';
+      } else if (status === 'sending') {
+        syncNotice = '<div class="notice">Отправляем результаты в защищённую исследовательскую базу…</div>';
+      } else {
+        const message = session.serverSubmission?.message || 'Результаты пока сохранены только в этом браузере.';
+        syncNotice = '<div class="notice warning"><strong>Не удалось подтвердить отправку.</strong> ' + escapeHtml(message) + ' Можно повторить отправку с этого устройства.</div>';
+      }
+
+      app.innerHTML =
+        '<section class="panel narrow thank-you-panel">' +
+          '<div class="finish-icon" aria-hidden="true">✓</div>' +
+          '<h2>Спасибо за участие!</h2>' +
+          '<p>Благодарим вас за уделённое время, внимательность и готовность поделиться своими ответами.</p>' +
+          '<p>Ваш вклад важен для этого исследования. Благодаря участию людей с разным опытом и взглядами становится возможным лучше изучать особенности мышления, принятия решений и отношения к собственным убеждениям.</p>' +
+          syncNotice +
+          (status !== 'sent' && !isTest ? '<div class="actions"><button class="btn btn-primary" id="retry-upload">Повторить отправку</button></div>' : '') +
+          '<div class="actions"><button class="btn btn-outline" id="download-report">Скачать резервную сводку (JSON)</button></div>' +
+        '</section>';
+
+      document.getElementById('retry-upload')?.addEventListener('click', retryResearchUpload);
+      document.getElementById('download-report')?.addEventListener('click', downloadPsychologistSummary);
+    }
+
+    async function retryResearchUpload() {
+      const button = document.getElementById('retry-upload');
+      if (button) {
+        button.disabled = true;
+        button.textContent = 'Отправляем…';
+      }
+      try {
+        await submitResearchResults();
+      } catch (error) {
+        session.serverSubmission = {
+          status: 'failed',
+          message: error?.message || 'Ошибка отправки.',
+          errorCode: error?.code || 'UPLOAD_FAILED'
+        };
+        updateAndSave();
+      }
+      renderFinishScreen();
     }
 
     function formatDuration(milliseconds) {
@@ -3288,7 +3524,7 @@
       };
     }
 
-    function finishSession() {
+    async function finishSession() {
       if (!session || session.phase === 'finished') return;
       setExperimentLayout(false);
       setQuestionnaireLayout(false);
@@ -3297,24 +3533,25 @@
       session.completedAt = new Date().toISOString();
       session.feedback = null;
       if (session.beadsTask && !session.beadsTask.completedAt) session.beadsTask.completedAt = session.completedAt;
+      session.clientSessionId = session.clientSessionId || createClientSessionId();
+      session.serverSubmission = session.serverSubmission || { status: 'not_sent' };
       updateAndSave();
       if (!session.testCode) {
         try { localStorage.setItem(completeKey(session.code), session.completedAt); }
         catch (error) { console.error('Не удалось отметить завершение', error); }
+        renderFinishScreen();
+        try {
+          await submitResearchResults();
+        } catch (error) {
+          session.serverSubmission = {
+            status: 'failed',
+            message: error?.message || 'Ошибка отправки результатов.',
+            errorCode: error?.code || 'UPLOAD_FAILED'
+          };
+          updateAndSave();
+        }
       }
-      const report = buildReport();
-      app.innerHTML =
-        '<section class="panel narrow thank-you-panel">' +
-          '<div class="finish-icon" aria-hidden="true">✓</div>' +
-          '<h2>Спасибо за участие!</h2>' +
-          '<p>Благодарим вас за уделённое время, внимательность и готовность поделиться своими ответами.</p>' +
-          '<p>Ваш вклад важен для этого исследования. Благодаря участию людей с разным опытом и взглядами становится возможным лучше изучать особенности мышления, принятия решений и отношения к собственным убеждениям.</p>' +
-          '<p>Надеемся, что прохождение было для вас понятным и комфортным. Ещё раз спасибо за помощь и участие!</p>' +
-          (session.testMode ? '<div class="notice warning"><strong>Тестовые данные.</strong> Часть ответов была сгенерирована автоматически и не предназначена для исследовательского анализа.</div>' : '') +
-          '<div class="notice">Результаты прохождения сохранены в этом браузере.</div>' +
-          '<div class="actions"><button class="btn btn-primary" id="download-report">Выгрузить протокол (JSON)</button></div>' +
-        '</section>';
-      document.getElementById('download-report').addEventListener('click', downloadReport);
+      renderFinishScreen();
     }
 
     document.addEventListener('visibilitychange', () => {
