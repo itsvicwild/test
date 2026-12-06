@@ -1356,6 +1356,12 @@
     .beads-tutorial-result{display:grid;gap:6px;max-width:570px;margin:15px auto;padding:16px;border:1px solid rgba(135,220,174,.35);border-radius:15px;background:rgba(90,170,125,.09);color:#e5f7ec;}.beads-tutorial-result.is-incorrect{border-color:rgba(255,196,128,.4);background:rgba(190,130,65,.1);color:#fff0dc;}.beads-tutorial-result strong{font-size:16px;}.beads-tutorial-result span{font-size:12px;color:#d8d0df;}
     @media(max-width:680px){.beads-tutorial-intro{margin:12px auto 24px;padding:19px 15px;}.beads-training-page{margin:10px auto 24px;padding:13px 11px;border-radius:18px;}.beads-training-top{align-items:flex-start;}.beads-training-top h2{font-size:21px;}.beads-training-count{font-size:10px;padding:6px 8px;}.beads-coach-large{padding:11px 10px;}.beads-coach-large .beads-coach-copy strong{font-size:13px;}.beads-coach-large .beads-coach-copy p{font-size:12px;line-height:1.45;}.beads-training-section{padding:11px 9px;margin:10px 0;}.beads-section-heading strong{font-size:13px;}.beads-section-heading small{font-size:10px;}.beads-training-section .jar-visual{height:clamp(112px,34vw,145px);max-width:145px;}.beads-training-section .jar-ratio{font-size:10px;}.beads-training-key{font-size:10px;gap:8px 12px;}.beads-training-current-bead{width:50px;height:50px;flex-basis:50px;}.beads-training-estimate .beads-tutorial-focus{padding:11px 9px;}.beads-training-scale-labels{font-size:9px;}.beads-training-actions{grid-template-columns:1fr;gap:8px;}.beads-training-actions .beads-training-action-hint{font-size:12px;}}
     @media(prefers-reduced-motion:reduce){.beads-training-progress span{transition:none;}}
+    .beads-transition-toast{position:fixed;z-index:2000;top:max(54px,calc(env(safe-area-inset-top) + 46px));left:50%;transform:translateX(-50%);width:min(calc(100vw - 28px),560px);display:grid;gap:7px;pointer-events:none;animation:beads-toast-in .24s ease-out both;}
+    .beads-transition-toast-item{padding:12px 16px;border:1px solid rgba(220,210,239,.36);border-radius:14px;background:rgba(38,34,47,.97);box-shadow:0 10px 28px rgba(0,0,0,.3);color:#f7f3ff;text-align:center;font-size:13px;font-weight:750;line-height:1.4;}
+    .beads-transition-toast.is-leaving{opacity:0;transform:translate(-50%,-8px);transition:opacity .3s ease,transform .3s ease;}
+    @keyframes beads-toast-in{from{opacity:0;transform:translate(-50%,-9px)}to{opacity:1;transform:translate(-50%,0)}}
+    @media(max-width:680px){.beads-transition-toast{top:max(50px,calc(env(safe-area-inset-top) + 42px));width:calc(100vw - 22px);}.beads-transition-toast-item{padding:10px 12px;font-size:12px;}}
+    @media(prefers-reduced-motion:reduce){.beads-transition-toast{animation:none;}.beads-transition-toast.is-leaving{transition:none;}}
 </style>
 </head>
 <body>
@@ -2977,8 +2983,28 @@
       const isUnconfirmed = step && step.confidencePct === null;
       const isAwaitingAction = step && step.confidencePct !== null && step.action === null;
       const targetJar = record.targetJar;
+      const transitionMessages = [];
+      if (!record.transitionNoticeShown) {
+        if (index > 0) {
+          const currentOrder = record.compositionOrder || getJarCompositionOrder(plan, targetJar);
+          if (previousOrder && currentOrder && previousOrder.join('|') !== currentOrder.join('|')) {
+            transitionMessages.push('Банки поменялись местами. Проверьте подписи А и Б.');
+          }
+          if (plan.majorPercent === 60 && BEADS_SERIES_PLAN[index - 1]?.majorPercent !== 60) {
+            transitionMessages.push('Соотношение бусин в банках изменилось. В этой серии — 60:40.');
+          }
+        }
+        record.transitionNoticeShown = true;
+        updateAndSave();
+      }
+      const transitionNoticeMarkup = transitionMessages.length
+        ? '<div class="beads-transition-toast" id="beads-transition-toast" role="status" aria-live="polite">' +
+            transitionMessages.map(message => '<div class="beads-transition-toast-item">' + message + '</div>').join('') +
+          '</div>'
+        : '';
       app.innerHTML = `
         <section class="beads-panel">
+          ${transitionNoticeMarkup}
           <div class="beads-head">
             <div class="beads-progress">Серия ${plan.number} из 6 <span class="beads-ratio">· ${plan.ratio}</span></div>
             <div class="beads-progress-track"><div class="beads-progress-bar" style="width:${Math.round((plan.number - 1) / 6 * 100)}%"></div></div>
@@ -3007,6 +3033,14 @@
             </div>` : !step ? `
             <div class="beads-start"><button class="btn btn-primary" id="beads-draw-first">Вытянуть бусину</button></div>` : ''}
         </section>`;
+
+      const transitionToast = document.getElementById('beads-transition-toast');
+      if (transitionToast) {
+        window.setTimeout(() => {
+          transitionToast.classList.add('is-leaving');
+          window.setTimeout(() => transitionToast.remove(), 350);
+        }, 4800);
+      }
 
       const slider = document.getElementById('beads-confidence');
       if (slider) {
