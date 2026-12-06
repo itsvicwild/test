@@ -269,6 +269,16 @@ function validateBeads(raw: unknown) {
     throw new Error("Beads Task: необходимо ровно шесть завершённых серий");
   }
 
+  const targetJarCounts = { A: 0, B: 0 };
+  for (const candidate of raw) {
+    const assignedJar = (candidate as Record<string, unknown>)?.targetJar;
+    if (assignedJar === "A") targetJarCounts.A++;
+    if (assignedJar === "B") targetJarCounts.B++;
+  }
+  if (targetJarCounts.A !== 3 || targetJarCounts.B !== 3) {
+    throw new Error("Beads Task: требуется сбалансированное назначение — три серии для банки А и три для банки Б");
+  }
+
   const seriesRows = [];
   const seriesStats = [];
   let totalDraws = 0;
