@@ -2013,7 +2013,9 @@
           return;
         }
         const savedSession = loadSession(code);
-        if (localStorage.getItem(completeKey(code)) && !(savedSession && savedSession.phase === 'finished' && savedSession.serverSubmission?.status !== 'sent')) {
+        const alreadyConfirmed = savedSession?.phase === 'finished' && savedSession.serverSubmission?.status === 'sent';
+        const pendingSavedUpload = savedSession?.phase === 'finished' && savedSession.serverSubmission?.status !== 'sent';
+        if ((localStorage.getItem(completeKey(code)) || alreadyConfirmed) && !pendingSavedUpload) {
           app.innerHTML =
             '<section class="panel narrow"><div class="eyebrow">Исследование</div><h2>Этот шифр уже использован</h2>' +
             '<p>В этом браузере уже сохранено завершённое прохождение с данным шифром. Повторный запуск заблокирован.</p>' +
@@ -2557,14 +2559,28 @@
       session.serverSubmission = { status: 'sending', startedAt: new Date().toISOString() };
       updateAndSave();
 
-      const response = await fetch(RESEARCH_BACKEND.url + '/functions/v1/' + RESEARCH_BACKEND.submitFunction, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'apikey': RESEARCH_BACKEND.publishableKey
-        },
-        body: JSON.stringify(payload)
-      });
+      const controller = new AbortController();
+      const uploadTimeout = window.setTimeout(() => controller.abort(), 30000);
+      let response;
+      try {
+        response = await fetch(RESEARCH_BACKEND.url + '/functions/v1/' + RESEARCH_BACKEND.submitFunction, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': RESEARCH_BACKEND.publishableKey
+          },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+      } catch (networkError) {
+        const error = new Error(networkError?.name === 'AbortError'
+          ? 'Сервер не ответил за 30 секунд. Проверьте подключение и повторите отправку.'
+          : 'Не удалось соединиться с сервером. Проверьте подключение и повторите отправку.');
+        error.code = networkError?.name === 'AbortError' ? 'UPLOAD_TIMEOUT' : 'NETWORK_ERROR';
+        throw error;
+      } finally {
+        window.clearTimeout(uploadTimeout);
+      }
       const result = await response.json().catch(() => ({}));
       if (!response.ok || !result.ok) {
         const error = new Error(result.message || 'Сервер не подтвердил сохранение результатов.');
@@ -2582,86 +2598,6 @@
       return session.serverSubmission;
     }
 
-    function buildPsychologistSummaryExport() {
-      const questionnaireExport = buildQuestionnaireExport();
-      const bcisScores = calculateBCISScores(session.questionnaires.bcis.answers);
-      const mcqScores = calculateMCQScores(session.questionnaires.mcq30.answers);
-      const wcst = buildWcstReport();
-      const beads = buildBeadsSummary();
-      return {
-        'Исследование': {
-          'Версия протокола': STUDY_PROTOCOL_VERSION,
-          'Начало прохождения': session.startedAt,
-          'Завершение прохождения': session.completedAt,
-          'Статус отправки на сервер': session.serverSubmission?.status === 'sent' ? 'Сохранено' : 'Не подтверждено'
-        },
-        'Участник': {
-          'Шифр': session.code,
-          'Возраст': session.demographics?.age ?? null,
-          'Пол': session.demographics?.sex === 'female' ? 'Женский' : session.demographics?.sex === 'male' ? 'Мужской' : null
-        },
-        'BCIS': {
-          'Саморефлексия': bcisScores?.BCIS_SR ?? null,
-          'Самоуверенность': bcisScores?.BCIS_SC ?? null,
-          'Композитный индекс': bcisScores?.BCIS_Composite ?? null,
-          'Ответы по пунктам 1–15': Array.from({ length: 15 }, (_, index) => Number(session.questionnaires.bcis.answers[index + 1]))
-        },
-        'MCQ-30': {
-          'Позитивные убеждения о беспокойстве': mcqScores?.MCQ_POS ?? null,
-          'Негативные убеждения о беспокойстве': mcqScores?.MCQ_NEG ?? null,
-          'Недоверие к памяти и когнитивным функциям': mcqScores?.MCQ_CC ?? null,
-          'Потребность в контроле мыслей': mcqScores?.MCQ_NC ?? null,
-          'Внимательность к собственному мышлению': mcqScores?.MCQ_CSC ?? null,
-          'Общий балл': mcqScores?.MCQ_Total ?? null,
-          'Ответы по пунктам 1–30': Array.from({ length: 30 }, (_, index) => Number(session.questionnaires.mcq30.answers[index + 1]))
-        },
-        'WCST-128': {
-          'Предъявлено карточек': wcst.summary.presentedCards,
-          'Правильные ответы': wcst.correctResponses,
-          'Все ошибки': wcst.totalErrors,
-          'Персеверативные ответы': wcst.perseverativeResponses,
-          'Персеверативные ошибки': wcst.perseverativeErrors,
-          'Неперсеверативные ошибки': wcst.nonPerseverativeErrors,
-          'Завершённые категории': wcst.completedCategories,
-          'Среднее время ответа, мс': wcst.meanReactionTimeMs,
-          'Медианное время ответа, мс': wcst.medianReactionTimeMs,
-          'Метод подсчёта': wcst.scoringVersion
-        },
-        'Beads Task': {
-          'Завершённые серии': beads?.series.filter(item => item && item.completedAt).length || 0,
-          'Правильные решения из 6': beads?.series.filter(item => item && item.isCorrect).length || 0,
-          'Серии': (beads?.series || []).map(item => item ? ({
-            'Серия': item.seriesNumber,
-            'Соотношение': item.ratio,
-            'Число извлечений': item.drawsToDecision,
-            'Начальная оценка вероятности А, %': item.initialProbabilityJarAPct,
-            'Финальная оценка вероятности А, %': item.finalProbabilityJarAPct,
-            'Изменение оценки А, п.п.': (item.finalProbabilityJarAPct ?? 0) - (item.initialProbabilityJarAPct ?? 0),
-            'Выбранная банка': item.selectedJar,
-            'Правильность': item.isCorrect ? 'Верно' : 'Неверно',
-            'Последовательность наблюдений': (item.draws || []).map(draw => ({
-              'Номер шага': draw.stepNumber,
-              'Цвет бусины': draw.beadColor,
-              'Вероятность банки А, %': draw.probabilityJarAPct
-            }))
-          }) : null).filter(Boolean)
-        }
-      };
-    }
-
-    function downloadPsychologistSummary() {
-      const summary = buildPsychologistSummaryExport();
-      const blob = new Blob([JSON.stringify(summary, null, 2)], { type: 'application/json;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'исследование_' + session.code + '_сводка.json';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-    }
-
     function renderFinishScreen() {
       if (!session) return renderWelcome();
       setExperimentLayout(false);
@@ -2669,41 +2605,49 @@
       document.body.classList.remove('welcome-active');
       const isTest = !!session.testCode || !!session.testMode;
       const status = session.serverSubmission?.status || 'not_sent';
+      const isConfirmed = !isTest && status === 'sent';
       let syncNotice = '';
+
       if (isTest) {
         syncNotice = '<div class="notice warning"><strong>Тестовый режим.</strong> Этот протокол не отправлялся на сервер и не войдёт в исследовательскую выборку.</div>';
-      } else if (status === 'sent') {
+      } else if (isConfirmed) {
         syncNotice = '<div class="notice success"><strong>Результаты сохранены на сервере.</strong> Исследовательский протокол принят.</div>';
       } else if (status === 'sending') {
-        syncNotice = '<div class="notice">Отправляем результаты в защищённую исследовательскую базу…</div>';
+        syncNotice = '<div class="notice">Отправляем результаты в защищённую исследовательскую базу. Пожалуйста, не закрывайте страницу.</div>';
       } else {
-        const message = session.serverSubmission?.message || 'Результаты пока сохранены только в этом браузере.';
-        syncNotice = '<div class="notice warning"><strong>Не удалось подтвердить отправку.</strong> ' + escapeHtml(message) + ' Можно повторить отправку с этого устройства.</div>';
+        const message = session.serverSubmission?.message || 'Сервер ещё не подтвердил получение данных.';
+        syncNotice = '<div class="notice warning"><strong>Отправка не завершена.</strong> ' + escapeHtml(message) + ' Не закрывайте страницу: проверьте подключение к интернету и повторите отправку.</div>';
       }
+
+      const heading = isTest ? 'Тестирование завершено' : isConfirmed ? 'Спасибо за участие!' : status === 'sending' ? 'Сохраняем результаты' : 'Нужно отправить результаты';
+      const intro = isTest
+        ? 'Тестовый протокол завершён. Эти данные не попадут в исследовательскую выборку.'
+        : isConfirmed
+          ? 'Благодарим вас за уделённое время, внимательность и готовность поделиться своими ответами. Ваш вклад важен для этого исследования.'
+          : 'Исследование завершено, но пока сервер не подтвердил сохранение результатов. Оставайтесь на этой странице до успешной отправки.';
 
       app.innerHTML =
         '<section class="panel narrow thank-you-panel">' +
-          '<div class="finish-icon" aria-hidden="true">✓</div>' +
-          '<h2>Спасибо за участие!</h2>' +
-          '<p>Благодарим вас за уделённое время, внимательность и готовность поделиться своими ответами.</p>' +
-          '<p>Ваш вклад важен для этого исследования. Благодаря участию людей с разным опытом и взглядами становится возможным лучше изучать особенности мышления, принятия решений и отношения к собственным убеждениям.</p>' +
+          '<div class="finish-icon" aria-hidden="true">' + (isConfirmed || isTest ? '✓' : '↻') + '</div>' +
+          '<h2>' + heading + '</h2>' +
+          '<p>' + intro + '</p>' +
           syncNotice +
-          (status !== 'sent' && !isTest ? '<div class="actions"><button class="btn btn-primary" id="retry-upload">Повторить отправку</button></div>' : '') +
-          '<div class="actions"><button class="btn btn-outline" id="download-report">Скачать резервную сводку (JSON)</button></div>' +
+          (!isTest && !isConfirmed && status !== 'sending' ? '<div class="actions"><button class="btn btn-primary" id="retry-upload">Повторить отправку</button></div>' : '') +
+          (isTest ? '<div class="actions"><button class="btn btn-outline" id="download-report">Скачать тестовый протокол (JSON)</button></div>' : '') +
         '</section>';
 
       document.getElementById('retry-upload')?.addEventListener('click', retryResearchUpload);
-      document.getElementById('download-report')?.addEventListener('click', downloadPsychologistSummary);
+      document.getElementById('download-report')?.addEventListener('click', downloadReport);
     }
 
     async function retryResearchUpload() {
-      const button = document.getElementById('retry-upload');
-      if (button) {
-        button.disabled = true;
-        button.textContent = 'Отправляем…';
-      }
+      if (!session || session.serverSubmission?.status === 'sent' || session.serverSubmission?.status === 'sending') return;
+      const uploadPromise = submitResearchResults();
+      renderFinishScreen();
       try {
-        await submitResearchResults();
+        await uploadPromise;
+        try { localStorage.setItem(completeKey(session.code), session.completedAt || new Date().toISOString()); }
+        catch (error) { console.error('Не удалось отметить завершение', error); }
       } catch (error) {
         session.serverSubmission = {
           status: 'failed',
@@ -3541,24 +3485,36 @@
       session.clientSessionId = session.clientSessionId || createClientSessionId();
       session.serverSubmission = session.serverSubmission || { status: 'not_sent' };
       updateAndSave();
-      if (!session.testCode) {
+
+      if (session.testCode) {
+        renderFinishScreen();
+        return;
+      }
+
+      const uploadPromise = submitResearchResults();
+      renderFinishScreen();
+      try {
+        await uploadPromise;
         try { localStorage.setItem(completeKey(session.code), session.completedAt); }
         catch (error) { console.error('Не удалось отметить завершение', error); }
-        const uploadPromise = submitResearchResults();
-        renderFinishScreen();
-        try {
-          await uploadPromise;
-        } catch (error) {
-          session.serverSubmission = {
-            status: 'failed',
-            message: error?.message || 'Ошибка отправки результатов.',
-            errorCode: error?.code || 'UPLOAD_FAILED'
-          };
-          updateAndSave();
-        }
+      } catch (error) {
+        session.serverSubmission = {
+          status: 'failed',
+          message: error?.message || 'Ошибка отправки результатов.',
+          errorCode: error?.code || 'UPLOAD_FAILED'
+        };
+        updateAndSave();
       }
       renderFinishScreen();
     }
+
+    window.addEventListener('beforeunload', (event) => {
+      const uploadPending = session && !session.testCode &&
+        session.phase === 'finished' && session.serverSubmission?.status !== 'sent';
+      if (!uploadPending) return;
+      event.preventDefault();
+      event.returnValue = '';
+    });
 
     document.addEventListener('visibilitychange', () => {
       if (!session || session.phase === 'finished') return;
