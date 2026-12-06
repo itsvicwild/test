@@ -1993,6 +1993,11 @@
       const sexValue = sexInput.value;
       const values = { code, age: ageRaw, sex: sexValue };
 
+      if (code === 'ADMIN') {
+        window.location.assign(new URL('admin.html', window.location.href).href);
+        return;
+      }
+
       if (!/^[A-ZА-ЯЁ0-9_-]{3,32}$/.test(code)) {
         renderWelcome('Проверьте шифр: используйте от 3 до 32 букв, цифр, дефисов или символов подчёркивания.', values);
         return;
