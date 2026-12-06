@@ -2552,13 +2552,13 @@
         description='Компьютер заранее выбрал одну из банок и не меняет её в течение серии. Синяя бусина уже показана: после этого она возвращается в ту же банку. Теперь оцените, насколько вероятно, что выбрана Банка А.';
       } else if (stepIndex === 0 && confirmed) {
         stage='2'; title='Можно получить ещё одну подсказку';
-        description='Оценка сохранена. После каждой бусины вы решаете: посмотреть следующую или остановиться и выбрать банку. В примере посмотрим ещё одну бусину — нажмите кнопку ниже.';
+        description='Оценка сохранена. После каждой бусины вы решаете: посмотреть следующую или выбрать банку. В примере посмотрим ещё одну бусину — нажмите кнопку ниже.';
       } else if (stepIndex === 1 && !confirmed) {
         stage='3'; title='Обновите свою оценку';
         description='Появилась красная бусина. Учитывайте оба наблюдения — синюю и красную — и передвиньте ползунок, чтобы указать новую вероятность Банки А.';
       } else {
         stage='4'; title='Теперь примите решение';
-        description='Вы остановились на двух бусинах. Выберите банку, из которой, по вашему мнению, они были взяты. В настоящем задании остановиться и сделать выбор можно после любой бусины.';
+        description='Вы остановились на двух бусинах. Выберите банку, из которой, по вашему мнению, они были взяты. В настоящем задании выбрать банку можно после любой бусины.';
       }
       return '<aside class="beads-coach" aria-live="polite"><span class="beads-coach-step">'+stage+'<small>/ 4</small></span><div class="beads-coach-copy"><strong>'+title+'</strong><p>'+description+'</p></div></aside>';
     }
@@ -2588,7 +2588,7 @@
               '<div class="beads-confirm"><button class="btn btn-primary" id="training-confirm">Подтвердить оценку</button></div></div>'
             : '<div class="beads-guide-arrows"><span>↓ Выберите банку, если уже уверены</span></div><div class="beads-actions beads-tutorial-focus">' +
               (training.stepIndex===0
-                ? '<button class="btn btn-primary beads-continue" id="training-next">Показать следующую бусину →</button>'
+                ? '<div class="beads-guide-arrows"><span>↓ Нажмите, чтобы увидеть следующую бусину</span></div><button class="btn btn-primary beads-continue" id="training-next">Показать следующую бусину →</button>'
                 : '<button class="btn btn-outline" id="training-pick-a">Выбрать Банку А</button><button class="btn btn-outline" id="training-pick-b">Выбрать Банку Б</button>') +
               '</div>') +
         '</section>';
@@ -2652,7 +2652,7 @@
       app.innerHTML =
         '<section class="panel narrow beads-tutorial-complete">' +
           '<div class="beads-tutorial-kicker">ПРИМЕР ЗАВЕРШЁН</div><h2>Вы прошли пробную серию</h2>' +
-          '<p>Вы оценили вероятность после каждой бусины, запросили ещё одну и затем выбрали банк. В основном задании вы сможете остановиться после любой бусины или продолжить наблюдение.</p>' +
+          '<p>Вы оценили вероятность после каждой бусины, запросили ещё одну и затем выбрали банк. В основном задании вы сможете выбрать банку после любой бусины или продолжить наблюдение.</p>' +
           '<div class="beads-tutorial-choice">В примере вы выбрали: <strong>'+selectedLabel+'</strong></div>' +
           '<p class="beads-tutorial-muted">Далее будет 6 серий. В каждой компьютер заранее выберет одну банку, а после каждой показанной бусины вы будете обновлять оценку. Бусина возвращается обратно в ту же банку.</p>' +
           '<div class="actions"><button class="btn btn-primary" id="beads-start-main">Перейти к заданию →</button></div>' +
@@ -3062,7 +3062,7 @@
       if (session.beadsTask.currentSeriesIndex >= BEADS_SERIES_PLAN.length) {
         session.beadsTask.completedAt = new Date().toISOString();
         if(session.testCode){session.phase='test_menu';updateAndSave();return renderTestMenu();}
-        session.phase='finished';updateAndSave();return finishSession();
+        return finishSession();
       }
       beginBeadsSeries();
     }
