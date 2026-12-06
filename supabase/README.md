@@ -29,7 +29,7 @@ Region: eu-west-1
 ## Scoring notes
 
 - BCIS and MCQ-30 scale scores are recomputed in the Edge Function from item answers.
-- Beads Task correctness is recomputed by comparing the selected jar with the assigned jar; probability estimates after each bead are retained.
+- Beads Task correctness is recomputed by comparing the selected jar with the assigned jar; probability estimates after each bead are retained. In the current prototype, the balanced target-jar schedule itself is still generated in the browser and is submitted with the answers. The server checks the submitted format and sequence, but cannot cryptographically prove that the target assignment was not modified on the client. Move schedule generation and session issuance to a server-side start endpoint before treating this measure as tamper-resistant in a large or adversarial sample.
 - WCST scores are recomputed using the current prototype algorithm. It is explicitly marked as not clinically validated and must not be treated as normative or diagnostic interpretation.
 
 ## Deployment
