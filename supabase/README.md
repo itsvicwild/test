@@ -8,7 +8,11 @@ Region: eu-west-1
 
 - study_sessions — one row per completed participant protocol; demographics, questionnaire answers and scale scores, WCST summary and compact response sequence, Beads Task summary.
 - study_beads_series — six records per participant, one for each Beads Task series, with probability estimates and deliberate decisions.
-- psychologist_results — Russian-labelled summary view for the future psychologist panel.
+- psychologist_results — Russian-labelled one-row-per-participant summary view for the future psychologist panel.
+- psychologist_item_answers — one row per participant with all 15 BCIS and 30 MCQ-30 item responses in separate columns.
+- psychologist_beads_series — six participant-level series rows with final choice, correctness and probability summary.
+- psychologist_beads_observations — per-draw probability estimates and deliberate task actions, not UI event telemetry.
+- psychologist_wcst_responses — compact per-card response categories and derived correctness/perseveration flags.
 - research_admins — allow-list for future Supabase Auth users who may read and review study records.
 - functions/submit-study-results — participant submission endpoint. It validates the protocol and recomputes scores server-side.
 
@@ -16,6 +20,7 @@ Region: eu-west-1
 
 - 20261206195557 — create_research_results_schema
 - 20261206195951 — fix_review_status_and_admin_indexes
+- 20261206200603 — add_psychologist_detail_views
 
 ## Security
 
