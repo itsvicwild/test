@@ -1183,6 +1183,97 @@
       .beads-scale-bank small { font-size:10px; }
     }
 
+
+    /* Minimal Beads confidence control: one broad range and a moving percentage pill. */
+    .beads-probability-pair,
+    .beads-scale-banks,
+    .beads-scale-anchors,
+    .beads-scale-note,
+    .beads-confirmed-pair { display:none !important; }
+    .beads-slider-row {
+      display:block !important;
+      width:100%;
+      margin:2px 0 !important;
+    }
+    .beads-slider-control {
+      position:relative;
+      width:100%;
+      padding-top:34px;
+      box-sizing:border-box;
+    }
+    .beads-slider-value {
+      position:absolute;
+      top:0;
+      left:12px;
+      transform:translateX(-50%);
+      display:grid;
+      place-items:center;
+      min-width:50px;
+      height:27px;
+      padding:0 8px;
+      border-radius:9px;
+      color:#241d2e;
+      background:#d6c6ff;
+      border:1px solid rgba(255,255,255,.55);
+      box-shadow:0 3px 10px rgba(0,0,0,.24);
+      font-size:14px;
+      line-height:1;
+      font-weight:900;
+      font-variant-numeric:tabular-nums;
+      pointer-events:none;
+      white-space:nowrap;
+      z-index:2;
+    }
+    .beads-slider {
+      display:block;
+      width:100%;
+      height:28px;
+      margin:0;
+      padding:0;
+      appearance:none;
+      -webkit-appearance:none;
+      background:transparent;
+      accent-color:#d6c6ff;
+      cursor:pointer;
+      touch-action:pan-y;
+    }
+    .beads-slider::-webkit-slider-runnable-track {
+      height:7px;
+      border-radius:999px;
+      background:rgba(222,212,239,.32);
+      border:1px solid rgba(255,255,255,.18);
+    }
+    .beads-slider::-webkit-slider-thumb {
+      appearance:none;
+      -webkit-appearance:none;
+      width:24px;
+      height:24px;
+      margin-top:-9px;
+      border-radius:50%;
+      background:#d6c6ff;
+      border:3px solid #fff;
+      box-shadow:0 2px 8px rgba(0,0,0,.35);
+    }
+    .beads-slider::-moz-range-track {
+      height:7px;
+      border-radius:999px;
+      background:rgba(222,212,239,.32);
+      border:1px solid rgba(255,255,255,.18);
+    }
+    .beads-slider::-moz-range-thumb {
+      width:18px;
+      height:18px;
+      border-radius:50%;
+      background:#d6c6ff;
+      border:3px solid #fff;
+      box-shadow:0 2px 8px rgba(0,0,0,.35);
+    }
+    @media (max-width:680px) {
+      .beads-slider-control { padding-top:32px; }
+      .beads-slider-value { min-width:47px; height:25px; font-size:13px; }
+      .beads-slider { height:27px; }
+    }
+
   </style>
 </head>
 <body>
@@ -2405,13 +2496,6 @@
       return '<div class="beads-jars">' + html + '</div>';
     }
 
-    function probabilityScaleBanksMarkup() {
-      return '<div class="beads-scale-banks">' +
-        '<span class="beads-scale-bank beads-scale-bank-b"><span class="beads-scale-jar-icon" aria-hidden="true">▱</span><strong>Банка Б</strong><small>P(A) = 0%</small></span>' +
-        '<span class="beads-scale-bank beads-scale-bank-a"><span class="beads-scale-jar-icon" aria-hidden="true">▱</span><strong>Банка А</strong><small>P(A) = 100%</small></span>' +
-      '</div>';
-    }
-
     function beadHistoryMarkup(draws) {
       if (!draws.length) return '<div class="beads-series-done"> </div>';
       return `<div class="beads-history" aria-label="Вытянутые бусины">${draws.map((draw, index) => {
@@ -2419,6 +2503,24 @@
         return `<span class="bead-history-dot" style="background:${meta.hex}" title="${index + 1}. ${meta.label}" aria-label="${index + 1}: ${meta.label}"></span>`;
       }).join('')}</div>`;
     }
+
+    function updateBeadsSliderIndicator(slider, output) {
+      if (!slider || !output) return;
+      const control = slider.closest('.beads-slider-control');
+      if (!control) return;
+      const value = Math.max(0, Math.min(100, Number(slider.value) || 0));
+      const thumbWidth = 24;
+      const width = control.clientWidth;
+      const left = thumbWidth / 2 + Math.max(0, width - thumbWidth) * value / 100;
+      output.textContent = value + '%';
+      output.style.left = left + 'px';
+    }
+
+    window.addEventListener('resize', () => {
+      const slider = document.querySelector('.beads-slider-control .beads-slider');
+      const output = document.querySelector('.beads-slider-control .beads-slider-value');
+      if (slider && output) updateBeadsSliderIndicator(slider, output);
+    }, { passive: true });
 
     function renderBeadsTraining() {
       if (!session?.beadsTraining) return renderBeadsInstructions();
@@ -2439,30 +2541,28 @@
           ${!confirmed ? `
             <div class="beads-confidence">
               <label class="beads-confidence-label" for="training-confidence">Какова вероятность, что компьютер выбрал Банку А?</label>
-              <div class="beads-probability-pair">
-                <span class="beads-probability-side">Банка Б <output id="training-probability-b">${100 - (step.pendingProbabilityJarAPct ?? 50)}%</output></span>
-                <span class="beads-probability-side">Банка А <output id="training-probability-a">${step.pendingProbabilityJarAPct ?? 50}%</output></span>
+              <div class="beads-slider-row">
+                <div class="beads-slider-control">
+                  <output class="beads-slider-value" id="training-slider-value" aria-live="polite">${step.pendingProbabilityJarAPct ?? 50}%</output>
+                  <input class="beads-slider" id="training-confidence" type="range" min="0" max="100" step="1" value="${step.pendingProbabilityJarAPct ?? 50}">
+                </div>
               </div>
-              <div class="beads-slider-row"><input class="beads-slider" id="training-confidence" type="range" min="0" max="100" step="1" value="${step.pendingProbabilityJarAPct ?? 50}"></div>
-              ${probabilityScaleBanksMarkup()}
-              <div class="beads-scale-anchors"><span>0% · точно Б</span><span>50% · поровну</span><span>100% · точно А</span></div>
-              <p class="beads-scale-note">Вероятности А и Б в сумме дают 100%</p>
               <div class="beads-confirm"><button class="btn btn-primary" id="training-confirm">Подтвердить оценку</button></div>
             </div>` : `
-            <div class="beads-confirmed-pair"><span>Банка А: <strong>${step.probabilityJarAPct ?? 50}%</strong></span><span>Банка Б: <strong>${step.probabilityJarBPct ?? 50}%</strong></span></div>
             <div class="beads-actions">
               ${training.stepIndex === 0 ? '<button class="btn btn-primary beads-continue" id="training-next">Вытянуть следующую бусину</button>' : '<button class="btn btn-outline" id="training-pick-a">Выбрать Банку А</button><button class="btn btn-outline" id="training-pick-b">Выбрать Банку Б</button>'}
             </div>`}
         </section>`;
       const slider = document.getElementById('training-confidence');
       if (slider) {
+        const indicator = document.getElementById('training-slider-value');
+        requestAnimationFrame(() => updateBeadsSliderIndicator(slider, indicator));
         slider.addEventListener('input', () => {
           const probabilityA = Number(slider.value);
           const probabilityB = 100 - probabilityA;
           step.pendingProbabilityJarAPct = probabilityA;
           step.pendingConfidencePct = Math.max(probabilityA, probabilityB);
-          document.getElementById('training-probability-a').textContent = `${probabilityA}%`;
-          document.getElementById('training-probability-b').textContent = `${probabilityB}%`;
+          updateBeadsSliderIndicator(slider, indicator);
           updateAndSave();
         });
         document.getElementById('training-confirm').addEventListener('click', () => {
@@ -2739,17 +2839,14 @@
           ${isUnconfirmed ? `
             <div class="beads-confidence">
               <label class="beads-confidence-label" for="beads-confidence">Какова вероятность, что компьютер выбрал Банку А?</label>
-              <div class="beads-probability-pair">
-                <span class="beads-probability-side">Банка Б <output id="beads-probability-b">${100 - (step.pendingProbabilityJarAPct ?? 50)}%</output></span>
-                <span class="beads-probability-side">Банка А <output id="beads-probability-a">${step.pendingProbabilityJarAPct ?? 50}%</output></span>
+              <div class="beads-slider-row">
+                <div class="beads-slider-control">
+                  <output class="beads-slider-value" id="beads-slider-value" aria-live="polite">${step.pendingProbabilityJarAPct ?? 50}%</output>
+                  <input class="beads-slider" id="beads-confidence" type="range" min="0" max="100" step="1" value="${step.pendingProbabilityJarAPct ?? 50}">
+                </div>
               </div>
-              <div class="beads-slider-row"><input class="beads-slider" id="beads-confidence" type="range" min="0" max="100" step="1" value="${step.pendingProbabilityJarAPct ?? 50}"></div>
-              ${probabilityScaleBanksMarkup()}
-              <div class="beads-scale-anchors"><span>0% · точно Б</span><span>50% · поровну</span><span>100% · точно А</span></div>
-              <p class="beads-scale-note">Вероятности А и Б в сумме дают 100%</p>
               <div class="beads-confirm"><button class="btn btn-primary" id="beads-confirm-confidence">Подтвердить оценку</button></div>
             </div>` : isAwaitingAction ? `
-            <div class="beads-confirmed-pair"><span>Банка А: <strong>${step.probabilityJarAPct ?? 50}%</strong></span><span>Банка Б: <strong>${step.probabilityJarBPct ?? 50}%</strong></span></div>
             <div class="beads-actions">
               ${step.stepNumber < 20 ? '<button class="btn btn-primary beads-continue" id="beads-next">Вытянуть следующую бусину</button>' : ''}
               <button class="btn btn-outline" id="beads-choose-a">Остановить · Банка А</button>
@@ -2760,13 +2857,14 @@
 
       const slider = document.getElementById('beads-confidence');
       if (slider) {
+        const indicator = document.getElementById('beads-slider-value');
+        requestAnimationFrame(() => updateBeadsSliderIndicator(slider, indicator));
         slider.addEventListener('input', () => {
           const probabilityA = Number(slider.value);
           const probabilityB = 100 - probabilityA;
           step.pendingProbabilityJarAPct = probabilityA;
           step.pendingConfidencePct = Math.max(probabilityA, probabilityB);
-          document.getElementById('beads-probability-a').textContent = `${probabilityA}%`;
-          document.getElementById('beads-probability-b').textContent = `${probabilityB}%`;
+          updateBeadsSliderIndicator(slider, indicator);
           updateAndSave();
         });
         document.getElementById('beads-confirm-confidence').addEventListener('click', confirmBeadsConfidence);
