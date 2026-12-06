@@ -1416,6 +1416,7 @@
 
     const STORAGE_PREFIX = 'wcst_proto_session_v1:';
     const COMPLETE_PREFIX = 'wcst_proto_completed_v1:';
+    const PENDING_UPLOAD_KEY = 'wcst_proto_pending_upload_v1:';
     const FEEDBACK_MS = 700;
     const MAX_CARDS = 128;
     const RULES = ['C', 'F', 'N', 'C', 'F', 'N'];
@@ -1616,6 +1617,16 @@
     const storageKey = code => STORAGE_PREFIX + codeKey(code);
     const isTestCode = code => String(code || '').trim().toLowerCase() === 'test';
     const completeKey = code => COMPLETE_PREFIX + codeKey(code);
+
+    function markPendingUpload(code) {
+      try { localStorage.setItem(PENDING_UPLOAD_KEY, code); }
+      catch (error) { console.error('Не удалось сохранить маркер незавершённой отправки', error); }
+    }
+
+    function clearPendingUpload() {
+      try { localStorage.removeItem(PENDING_UPLOAD_KEY); }
+      catch (error) { console.error('Не удалось очистить маркер отправки', error); }
+    }
 
     function allCards() {
       const cards = [];
@@ -2029,8 +2040,17 @@
       const existing = testCode ? null : loadSession(code);
       if (existing && existing.phase === 'finished' && !testCode && existing.serverSubmission?.status !== 'sent') {
         session = existing;
-        session.serverSubmission = session.serverSubmission || { status: 'failed', message: 'Отправка ещё не подтверждена.' };
+        if (!session.serverSubmission || session.serverSubmission.status === 'sending') {
+          session.serverSubmission = {
+            status: 'failed',
+            message: 'Предыдущая попытка отправки была прервана. Повторяем её сейчас.',
+            errorCode: 'UPLOAD_INTERRUPTED'
+          };
+        }
+        markPendingUpload(session.code);
+        updateAndSave();
         renderFinishScreen();
+        retryResearchUpload();
         return;
       }
       if (existing && existing.phase !== 'finished' &&
@@ -2642,12 +2662,14 @@
 
     async function retryResearchUpload() {
       if (!session || session.serverSubmission?.status === 'sent' || session.serverSubmission?.status === 'sending') return;
+      markPendingUpload(session.code);
       const uploadPromise = submitResearchResults();
       renderFinishScreen();
       try {
         await uploadPromise;
         try { localStorage.setItem(completeKey(session.code), session.completedAt || new Date().toISOString()); }
         catch (error) { console.error('Не удалось отметить завершение', error); }
+        clearPendingUpload();
       } catch (error) {
         session.serverSubmission = {
           status: 'failed',
@@ -3491,12 +3513,14 @@
         return;
       }
 
+      markPendingUpload(session.code);
       const uploadPromise = submitResearchResults();
       renderFinishScreen();
       try {
         await uploadPromise;
         try { localStorage.setItem(completeKey(session.code), session.completedAt); }
         catch (error) { console.error('Не удалось отметить завершение', error); }
+        clearPendingUpload();
       } catch (error) {
         session.serverSubmission = {
           status: 'failed',
@@ -3532,7 +3556,37 @@
       app.innerHTML = '<section class="panel"><h2>Ошибка конфигурации</h2><p>Не удалось подготовить последовательности Beads Task.</p></section>';
       return;
     }
-    renderWelcome();
+    function restorePendingUploadOnStartup() {
+      let pendingCode = null;
+      try { pendingCode = localStorage.getItem(PENDING_UPLOAD_KEY); }
+      catch (error) { console.error('Не удалось проверить незавершённую отправку', error); }
+
+      if (!pendingCode) return false;
+      const pendingSession = loadSession(pendingCode);
+      if (!pendingSession || pendingSession.testCode || pendingSession.phase !== 'finished') {
+        clearPendingUpload();
+        return false;
+      }
+
+      session = pendingSession;
+      if (session.serverSubmission?.status === 'sent') {
+        clearPendingUpload();
+        renderFinishScreen();
+        return true;
+      }
+
+      session.serverSubmission = {
+        status: 'failed',
+        message: 'Предыдущая попытка отправки была прервана. Повторяем её сейчас.',
+        errorCode: 'UPLOAD_INTERRUPTED'
+      };
+      updateAndSave();
+      renderFinishScreen();
+      retryResearchUpload();
+      return true;
+    }
+
+    if (!restorePendingUploadOnStartup()) renderWelcome();
   })();
   </script>
 </body>
