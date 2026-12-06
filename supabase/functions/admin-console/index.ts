@@ -68,13 +68,14 @@ Deno.serve(async (req: Request) => {
 
     if (action === "login") {
       const passphrase = typeof body.passphrase === "string" ? body.passphrase : "";
-      if (passphrase.length < 12 || passphrase.length > 256) {
+      const normalizedPassphrase = passphrase.trim().toLowerCase();
+      if (normalizedPassphrase.length < 5 || normalizedPassphrase.length > 256) {
         return fail("Проверьте административный код доступа", 401, "INVALID_ADMIN_CREDENTIALS");
       }
 
       const sessionToken = randomToken();
       const sessionHash = await sha256Hex(sessionToken);
-      const passphraseHash = await sha256Hex(passphrase);
+      const passphraseHash = await sha256Hex(normalizedPassphrase);
       const forwardedFor = req.headers.get("x-forwarded-for") || "";
       const clientIp = forwardedFor.split(",")[0].trim() || req.headers.get("cf-connecting-ip") || "unknown";
       const ipHash = await sha256Hex(clientIp);
