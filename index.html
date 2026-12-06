@@ -1058,6 +1058,131 @@
       body.welcome-active .welcome-panel .demographics-grid { margin-top:6px; }
     }
 
+
+    .questionnaire-table { overflow:visible; }
+    .questionnaire-table-head {
+      position:sticky; top:0; z-index:35;
+      background:var(--surface-3,#e8e1ef);
+      box-shadow:0 4px 12px rgba(0,0,0,.12);
+    }
+    @media (max-width:760px) {
+      .questionnaire-table-head {
+        display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+        position:sticky; top:0; margin:0 0 8px;
+        border:1px solid var(--outline,#817987); border-radius:12px; overflow:hidden;
+      }
+      .questionnaire-table-head > div:first-child { display:none; }
+      .questionnaire-table-head > div {
+        min-height:48px; padding:7px 3px; font-size:clamp(9px,2.45vw,11px);
+        line-height:1.15; text-align:center;
+      }
+    }
+
+    .beads-instruction-panel { max-width:1100px; }
+    .beads-how-it-works {
+      margin:20px 0 24px; padding:clamp(14px,2vw,24px);
+      border:1px solid rgba(203,184,242,.24); border-radius:22px;
+      background:linear-gradient(145deg,rgba(203,184,242,.09),rgba(70,58,91,.12));
+    }
+    .beads-how-title { color:#eee7fa; font-weight:850; font-size:clamp(17px,1.4vw,21px); margin-bottom:13px; }
+    .beads-flow-banks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .beads-flow-bank {
+      display:flex; flex-direction:column; gap:5px; align-items:center;
+      padding:13px 10px; border-radius:15px; border:1px solid rgba(210,195,239,.3);
+      background:rgba(20,18,24,.34); color:#f2ecfa; text-align:center;
+    }
+    .beads-flow-bank strong { font-size:14px; letter-spacing:.04em; }
+    .beads-flow-bank span { color:#d5c9e6; font-size:13px; }
+    .beads-flow-arrow { text-align:center; color:#d7c6f5; font-weight:800; font-size:14px; padding:11px 4px 8px; }
+    .beads-hidden-choice {
+      width:min(100%,520px); margin:0 auto; display:flex; justify-content:center; align-items:center; gap:13px;
+      padding:11px 15px; border:1px dashed rgba(215,198,245,.58);
+      border-radius:14px; background:rgba(20,18,24,.28); color:#f2ecfa;
+    }
+    .beads-hidden-icon {
+      display:grid; place-items:center; width:39px; height:39px; flex:0 0 39px;
+      border-radius:50%; background:rgba(203,184,242,.17); color:#e7d8ff; font-size:23px; font-weight:900;
+    }
+    .beads-hidden-choice strong,.beads-hidden-choice small { display:block; }
+    .beads-hidden-choice small { color:#cfc3dd; margin-top:3px; font-size:12px; }
+    .beads-flow-steps {
+      display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);
+      gap:8px; align-items:center;
+    }
+    .beads-flow-steps > div {
+      min-height:86px; display:flex; align-items:center; justify-content:center; flex-direction:column;
+      gap:4px; padding:9px 7px; border-radius:13px; background:rgba(20,18,24,.4);
+      border:1px solid rgba(203,184,242,.18); color:#f4effb; text-align:center;
+    }
+    .beads-flow-steps b { display:grid; place-items:center; width:25px; height:25px; border-radius:50%; background:#cbb8f2; color:#241d2e; }
+    .beads-flow-steps strong { font-size:13px; }
+    .beads-flow-steps small { color:#cfc3dd; font-size:11px; }
+    .beads-flow-chevron { color:#cbb8f2; font-size:22px; font-weight:900; }
+    .beads-flow-decision {
+      display:flex; flex-direction:column; align-items:center; gap:4px; padding:13px;
+      border-radius:14px; background:rgba(203,184,242,.13);
+      border:1px solid rgba(203,184,242,.28); text-align:center; color:#f1eafa;
+    }
+    .beads-flow-decision span { color:#d1c5df; font-size:13px; }
+    .beads-training-note {
+      text-align:center; color:#e4d7f6; font-size:clamp(12px,1vw,15px);
+      line-height:1.4; max-width:780px; margin:0 auto;
+      padding:8px 13px; border:1px dashed rgba(203,184,242,.27); border-radius:12px;
+    }
+
+    .jar-ratio { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:7px; }
+    .jar-ratio-dominant {
+      display:inline-flex; align-items:center; padding:5px 10px;
+      border:1.5px solid var(--bead-accent); border-radius:999px;
+      color:var(--bead-accent); background:color-mix(in srgb,var(--bead-accent) 13%,#211e26);
+      font-weight:900; line-height:1.2;
+    }
+    .jar-ratio-minor { color:#d4cbdf; font-weight:650; }
+
+    .beads-scale-banks { display:flex; justify-content:space-between; align-items:center; gap:12px; width:100%; margin:0 auto 4px; }
+    .beads-scale-bank { display:flex; align-items:center; gap:7px; color:#e8def7; font-size:clamp(12px,1vw,15px); font-weight:850; }
+    .beads-scale-bank small { color:#cfc3dd; font-size:11px; font-weight:700; padding:3px 6px; border-radius:7px; background:rgba(203,184,242,.12); }
+    .beads-scale-jar-icon { color:#d4c2f3; font-size:24px; line-height:1; transform:rotate(180deg); }
+    .beads-choice-selected {
+      border-color:var(--choice-glow) !important;
+      background:color-mix(in srgb,var(--choice-glow) 18%,#211e26) !important;
+      color:#fff !important;
+      box-shadow:0 0 0 3px color-mix(in srgb,var(--choice-glow) 27%,transparent),
+                 0 0 25px color-mix(in srgb,var(--choice-glow) 34%,transparent) !important;
+      transform:translateY(-2px);
+    }
+    .beads-actions .btn:disabled { opacity:1; cursor:default; }
+    .jar-panel { will-change:transform,opacity; }
+    @keyframes jarEnterFromRight {
+      0% { opacity:.25; transform:translateX(48px) scale(.96); }
+      75% { opacity:1; transform:translateX(-5px) scale(1.015); }
+      100% { opacity:1; transform:translateX(0) scale(1); }
+    }
+    @keyframes jarEnterFromLeft {
+      0% { opacity:.25; transform:translateX(-48px) scale(.96); }
+      75% { opacity:1; transform:translateX(5px) scale(1.015); }
+      100% { opacity:1; transform:translateX(0) scale(1); }
+    }
+    .jar-move-from-right { animation:jarEnterFromRight .55s cubic-bezier(.2,.8,.2,1) both; }
+    .jar-move-from-left { animation:jarEnterFromLeft .55s cubic-bezier(.2,.8,.2,1) both; }
+    @media (max-width:680px) {
+      .beads-instruction-panel { padding:18px 14px; }
+      .beads-how-it-works { padding:12px; margin:14px 0 17px; }
+      .beads-flow-banks { gap:8px; }
+      .beads-flow-bank { padding:10px 6px; }
+      .beads-flow-bank strong { font-size:12px; }
+      .beads-flow-bank span { font-size:11px; }
+      .beads-flow-arrow { font-size:12px; padding:9px 2px 6px; }
+      .beads-hidden-choice { padding:9px; gap:9px; }
+      .beads-hidden-choice small { font-size:10px; }
+      .beads-flow-steps { grid-template-columns:1fr; gap:5px; }
+      .beads-flow-steps > div { min-height:0; flex-direction:row; justify-content:flex-start; text-align:left; padding:8px 10px; }
+      .beads-flow-steps small { margin-left:auto; text-align:right; }
+      .beads-flow-chevron { transform:rotate(90deg); text-align:center; line-height:1; font-size:16px; }
+      .beads-scale-bank { gap:4px; font-size:11px; }
+      .beads-scale-bank small { font-size:10px; }
+    }
+
   </style>
 </head>
 <body>
@@ -1090,10 +1215,10 @@
       { id: 'ref-blue-circles', color: 'blue', shape: 'circle', count: 4 }
     ];
     const BEAD_COLORS = {
-      B: { label: 'Синяя', adjective: 'синяя', hex: '#2867c7' },
-      R: { label: 'Красная', adjective: 'красная', hex: '#d52f3f' },
-      G: { label: 'Зелёная', adjective: 'зелёная', hex: '#26834a' },
-      Y: { label: 'Жёлтая', adjective: 'жёлтая', hex: '#e0b51d' }
+      B: { label: 'Синяя', adjective: 'синяя', genitivePlural: 'синих', hex: '#2867c7' },
+      R: { label: 'Красная', adjective: 'красная', genitivePlural: 'красных', hex: '#d52f3f' },
+      G: { label: 'Зелёная', adjective: 'зелёная', genitivePlural: 'зелёных', hex: '#26834a' },
+      Y: { label: 'Жёлтая', adjective: 'жёлтая', genitivePlural: 'жёлтых', hex: '#e0b51d' }
     };
     const BEADS_SERIES_PLAN = [
       { number: 1, ratio: '85:15', majorPercent: 85, colorA: 'B', colorB: 'R', targetColor: 'B', sequence: ['B','B','B','R','B','B','B','B','R','B','B','B','R','B','B','B','B','B','R','B'] },
@@ -1741,7 +1866,7 @@
         <section class="panel testing-panel">
           <div class="task-head compact-task-head">
             <div class="progress-label">Карточка ${trialNumber} из ${MAX_CARDS}</div>
-            <button class="btn btn-tonal random-answers-btn" id="random-answers" type="button">Случайные ответы</button>
+            ${session.testCode ? '<button class="btn btn-tonal random-answers-btn" id="random-answers" type="button">Случайные ответы</button>' : ''}
             <div class="progress-track"><div class="progress-bar" style="width:${progress}%"></div></div>
           </div>
           <div class="reference-area compact-reference-area">
@@ -1757,7 +1882,7 @@
       document.querySelectorAll('.reference-choice').forEach(button => {
         button.addEventListener('click', () => selectReference(button.dataset.ref));
       });
-      document.getElementById('random-answers').addEventListener('click', generateRandomAnswers);
+      document.getElementById('random-answers')?.addEventListener('click', generateRandomAnswers);
       // Start RT after the stimulus has had an opportunity to paint.
       requestAnimationFrame(() => requestAnimationFrame(() => {
         if (session && session.phase === 'testing' && currentCardOnset === null) {
@@ -1821,7 +1946,7 @@
     }
 
     function generateRandomAnswers() {
-      if (!session || session.phase !== 'testing') return;
+      if (!session?.testCode || session.phase !== 'testing') return;
       const accepted = window.confirm('Сгенерировать случайные ответы для всех оставшихся карточек?\n\nЭто тестовый прогон: результаты будут помечены как синтетические и не должны использоваться как данные участника исследования.');
       if (!accepted) return;
 
@@ -1832,7 +1957,9 @@
 
       const elapsedBeforeSimulation = session.testStartedAt ? Math.max(0, Date.now() - new Date(session.testStartedAt).getTime()) : 0;
       session.testMode = true;
-      session.testModeType = 'random_answers';
+      session.testModeType = 'random_answers_all_methods';
+      session.syntheticData = session.syntheticData || { questionnaires: [], beadsTask: false, wcst: false };
+      session.syntheticData.wcst = true;
       let syntheticDuration = elapsedBeforeSimulation;
 
       while (session.trialIndex < MAX_CARDS && session.completedCategories < 6) {
@@ -2080,6 +2207,9 @@
         protocol: 'BCIS + MCQ-30 + Beads Task + WCST-128',
         studyProtocolVersion: STUDY_PROTOCOL_VERSION,
         participantCode: session.code,
+        testCodeMode: !!session.testCode,
+        testRunId: session.runId || null,
+        syntheticData: session.syntheticData || null,
         demographics: session.demographics || null,
         questionnaires: questionnaireExport.structured,
         ...questionnaireExport.flat,
@@ -2090,7 +2220,7 @@
         beadsTraining: session.beadsTraining ? { completed: !!session.beadsTraining.completed, practiceSteps: 2, excludedFromAnalysis: true } : null,
         wcst,
         completedAt: session.completedAt,
-        testMode: session.testMode ? 'synthetic_wcst_random_answers' : 'manual_participant_responses',
+        testMode: session.testMode ? (session.testModeType || 'synthetic_test_responses') : 'manual_participant_responses',
         visibilityEvents: session.visibilityEvents || [],
         summary: {
           bcisCompleted: !!session.questionnaires?.bcis?.completedAt,
@@ -2109,7 +2239,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `study_${session.code}_${new Date().toISOString().slice(0,10)}.json`;
+      a.download = `study_${session.code}_${session.runId || new Date().toISOString().slice(0,10)}.json`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -2140,23 +2270,42 @@
       updateAndSave();
       setExperimentLayout(false);
       setQuestionnaireLayout(false);
-      app.innerHTML = `
-        <section class="panel narrow">
-          <div class="eyebrow">Инструкция · Задание 1 · Beads Task</div>
-          <h2>Задача с бусинами</h2>
-          <p>Перед вами две банки с бусинами двух цветов. Их составы показаны на экране: в одной банке больше бусин одного цвета, во второй — другого.</p>
-          <ul class="beads-instruction-list">
-            <li>В начале каждой серии компьютер заранее выбирает одну банку — А или Б. В течение всей серии бусины берутся только из неё; выбранная банка не меняется.</li>
-            <li>Бусины извлекаются по одной с возвращением: после показа каждая бусина возвращается в выбранную банку.</li>
-            <li>После каждой бусины укажите вероятность того, что выбрана Банка А. Например, А — 70%, Б — 30%. Две оценки всегда в сумме дают 100%.</li>
-            <li>0% означает, что выбрана Банка Б; 50% — обе банки одинаково вероятны; 100% — выбрана Банка А.</li>
-            <li>После оценки можно запросить следующую бусину или остановиться и окончательно выбрать Банку А либо Банку Б.</li>
-            <li>В каждой серии можно увидеть не более 20 бусин. Всего будет 6 серий.</li>
-          </ul>
-          <p>Сначала вы пройдёте короткий пример из двух шагов. Он не войдёт в результаты исследования.</p>
-          <label class="read-check"><input type="checkbox" id="beads-instruction-read"><span>Я прочитал(а) инструкцию и готов(а) к примеру.</span></label>
-          <div class="actions"><button class="btn btn-primary" id="beads-start-training" disabled>Начать пример →</button></div>
-        </section>`;
+      app.innerHTML =
+        '<section class="panel narrow beads-instruction-panel">' +
+          '<h2>Задача с бусинами</h2>' +
+          '<p>Перед вами две банки с бусинами двух цветов. Их составы показаны на экране: в одной банке больше бусин одного цвета, во второй — другого.</p>' +
+          '<div class="beads-how-it-works" aria-label="Схема выполнения задания">' +
+            '<div class="beads-how-title">Как проходит серия</div>' +
+            '<div class="beads-flow-banks">' +
+              '<div class="beads-flow-bank"><strong>БАНКА А</strong><span>85 синих · 15 красных</span></div>' +
+              '<div class="beads-flow-bank"><strong>БАНКА Б</strong><span>15 синих · 85 красных</span></div>' +
+            '</div>' +
+            '<div class="beads-flow-arrow">↓ Компьютер случайно выбирает одну банку</div>' +
+            '<div class="beads-hidden-choice"><span class="beads-hidden-icon">?</span><span><strong>Выбор скрыт</strong><small>Участнику не сообщается, какая банка выбрана</small></span></div>' +
+            '<div class="beads-flow-arrow">↓ Извлечение с возвращением</div>' +
+            '<div class="beads-flow-steps">' +
+              '<div><b>1</b><strong>Достаёт</strong><small>одну бусину</small></div>' +
+              '<span class="beads-flow-chevron">→</span>' +
+              '<div><b>2</b><strong>Показывает</strong><small>её цвет</small></div>' +
+              '<span class="beads-flow-chevron">→</span>' +
+              '<div><b>3</b><strong>Возвращает</strong><small>в ту же банку</small></div>' +
+            '</div>' +
+            '<div class="beads-flow-arrow">↓ После каждой бусины</div>' +
+            '<div class="beads-flow-decision"><strong>Оцените вероятность А и Б</strong><span>Продолжить извлечение или остановиться и выбрать банку</span></div>' +
+          '</div>' +
+          '<ul class="beads-instruction-list">' +
+            '<li>В начале каждой серии компьютер заранее выбирает одну банку — А или Б. В течение всей серии бусины берутся только из неё; выбранная банка не меняется.</li>' +
+            '<li>Бусины извлекаются по одной с возвращением: после показа каждая бусина возвращается в выбранную банку.</li>' +
+            '<li>После каждой бусины укажите вероятность того, что выбрана Банка А. Например, А — 70%, Б — 30%. Две оценки всегда в сумме дают 100%.</li>' +
+            '<li>0% означает, что выбрана Банка Б; 50% — обе банки одинаково вероятны; 100% — выбрана Банка А.</li>' +
+            '<li>После оценки можно запросить следующую бусину или остановиться и окончательно выбрать Банку А либо Банку Б.</li>' +
+            '<li>В каждой серии можно увидеть не более 20 бусин. Всего будет 6 серий.</li>' +
+          '</ul>' +
+          '<p>Сначала вы пройдёте короткий пример из двух шагов. Он не войдёт в результаты исследования.</p>' +
+          '<label class="read-check"><input type="checkbox" id="beads-instruction-read"><span>Я прочитал(а) инструкцию и готов(а) к примеру.</span></label>' +
+          '<div class="actions"><button class="btn btn-primary" id="beads-start-training" disabled>Начать пример →</button>' +
+          (session.testCode ? '<button class="btn btn-tonal" id="beads-random-answers">Случайные ответы</button>' : '') +
+          '</div></section>';
       const checkbox = document.getElementById('beads-instruction-read');
       const button = document.getElementById('beads-start-training');
       checkbox.addEventListener('change', () => button.disabled = !checkbox.checked);
@@ -2174,6 +2323,7 @@
         updateAndSave();
         renderBeadsTraining();
       });
+      document.getElementById('beads-random-answers')?.addEventListener('click', generateRandomBeadsAnswers);
     }
 
     function buildJarComposition(plan, targetJar, jarName) {
@@ -2213,19 +2363,53 @@
       </svg>`;
     }
 
-    function renderJarPair(plan, targetJar, variant, prefix) {
-      return `<div class="beads-jars">
-        ${['A','B'].map(jarName => {
-          const composition = buildJarComposition(plan, targetJar, jarName);
-          const dominant = BEAD_COLORS[composition.dominantColor].label;
-          const minor = BEAD_COLORS[composition.minorColor].label;
-          return `<div class="jar-panel">
-            <div class="jar-name">БАНКА ${jarName}</div>
-            ${jarSvg(composition, variant, `${prefix}-${jarName}`)}
-            <div class="jar-ratio">${dominant} ${composition.dominantPercent}% · ${minor} ${composition.minorPercent}%</div>
-          </div>`;
-        }).join('')}
-      </div>`;
+    function getJarCompositionOrder(plan, targetJar) {
+      return ['A','B'].map(jarName => ({
+        jarName,
+        composition: buildJarComposition(plan, targetJar, jarName)
+      })).sort((left,right) => {
+        const leftRank = left.composition.dominantColor === plan.colorA ? 0 : 1;
+        const rightRank = right.composition.dominantColor === plan.colorA ? 0 : 1;
+        return leftRank - rightRank;
+      }).map(item => item.jarName);
+    }
+
+    function renderJarPair(plan, targetJar, variant, prefix, previousOrder = null) {
+      const items = ['A','B'].map(jarName => ({
+        jarName,
+        composition: buildJarComposition(plan, targetJar, jarName)
+      })).sort((left,right) => {
+        const leftRank = left.composition.dominantColor === plan.colorA ? 0 : 1;
+        const rightRank = right.composition.dominantColor === plan.colorA ? 0 : 1;
+        return leftRank - rightRank;
+      });
+      const currentOrder = items.map(item => item.jarName);
+      const html = items.map((item,newPosition) => {
+        const jarName = item.jarName;
+        const composition = item.composition;
+        const dominant = BEAD_COLORS[composition.dominantColor];
+        const minor = BEAD_COLORS[composition.minorColor];
+        const oldPosition = previousOrder ? previousOrder.indexOf(jarName) : newPosition;
+        const movementClass = previousOrder && oldPosition !== newPosition
+          ? (newPosition === 0 ? 'jar-move-from-right' : 'jar-move-from-left')
+          : '';
+        const displayName = jarName === 'A' ? 'А' : 'Б';
+        return '<div class="jar-panel ' + movementClass + '" data-jar="' + displayName + '">' +
+          '<div class="jar-name">БАНКА ' + displayName + '</div>' +
+          jarSvg(composition, variant, prefix + '-' + jarName) +
+          '<div class="jar-ratio">' +
+            '<span class="jar-ratio-dominant" style="--bead-accent:' + dominant.hex + '">' + dominant.genitivePlural + ' ' + composition.dominantPercent + '%</span>' +
+            '<span class="jar-ratio-minor">' + minor.genitivePlural + ' ' + composition.minorPercent + '%</span>' +
+          '</div></div>';
+      }).join('');
+      return '<div class="beads-jars">' + html + '</div>';
+    }
+
+    function probabilityScaleBanksMarkup() {
+      return '<div class="beads-scale-banks">' +
+        '<span class="beads-scale-bank beads-scale-bank-b"><span class="beads-scale-jar-icon" aria-hidden="true">▱</span><strong>Банка Б</strong><small>0%</small></span>' +
+        '<span class="beads-scale-bank beads-scale-bank-a"><span class="beads-scale-jar-icon" aria-hidden="true">▱</span><strong>Банка А</strong><small>100%</small></span>' +
+      '</div>';
     }
 
     function beadHistoryMarkup(draws) {
@@ -2247,8 +2431,9 @@
       const confirmed = step.confirmed;
       app.innerHTML = `
         <section class="beads-panel">
-          <div class="beads-head"><div class="beads-progress">Пример · шаг ${training.stepIndex + 1} из 2</div><div class="training-tag">ТРЕНИРОВКА</div></div>
-          ${renderJarPair(plan, 'A', training.stepIndex, 'training')}
+          <div class="beads-head"><div class="beads-progress">Пример · шаг ${training.stepIndex + 1} из 2</div><div class="training-tag">ТРЕНИРОВКА</div>${session.testCode ? '<button class="btn btn-tonal random-answers-btn" id="beads-random-answers">Случайные ответы</button>' : ''}</div>
+          <div class="beads-training-note">Компьютер уже выбрал одну из банок, но не показывает какую. Показанная бусина возвращается в ту же банку.</div>
+          ${renderJarPair(plan, 'A', 0, 'training')}
           <div class="beads-stimulus"><span class="bead-current" style="background:${color.hex}"></span><span class="bead-color-name">${color.label}</span></div>
           ${beadHistoryMarkup(training.steps.slice(0, training.stepIndex + 1))}
           ${!confirmed ? `
@@ -2259,6 +2444,7 @@
                 <span class="beads-probability-side">Банка Б <output id="training-probability-b">${100 - (step.pendingProbabilityJarAPct ?? 50)}%</output></span>
               </div>
               <div class="beads-slider-row"><input class="beads-slider" id="training-confidence" type="range" min="0" max="100" step="1" value="${step.pendingProbabilityJarAPct ?? 50}"></div>
+              ${probabilityScaleBanksMarkup()}
               <div class="beads-scale-anchors"><span>0% · точно Б</span><span>50% · поровну</span><span>100% · точно А</span></div>
               <p class="beads-scale-note">Вероятности А и Б в сумме дают 100%</p>
               <div class="beads-confirm"><button class="btn btn-primary" id="training-confirm">Подтвердить оценку</button></div>
@@ -2309,6 +2495,7 @@
         document.getElementById('training-pick-a').addEventListener('click', completeBeadsTraining);
         document.getElementById('training-pick-b').addEventListener('click', completeBeadsTraining);
       }
+      document.getElementById('beads-random-answers')?.addEventListener('click', generateRandomBeadsAnswers);
     }
 
     function completeBeadsTraining() {
@@ -2333,6 +2520,142 @@
         series: []
       };
       beginBeadsSeries();
+    }
+
+    function randomInt(min, max) {
+      return min + Math.floor(Math.random() * (max - min + 1));
+    }
+
+    function generateRandomBeadsAnswers() {
+      if (!session?.testCode) return;
+      const accepted = window.confirm('Сгенерировать случайные ответы для тренировочного примера и всех шести серий Beads Task? Результаты будут помечены как тестовые.');
+      if (!accepted) return;
+      const now = new Date().toISOString();
+      session.testMode = true;
+      session.testModeType = 'random_answers_all_methods';
+      session.syntheticData = session.syntheticData || { questionnaires: [], beadsTask: false, wcst: false };
+
+      session.beadsTraining = {
+        startedAt: now,
+        completedAt: now,
+        stepIndex: 1,
+        completed: true,
+        excludedFromAnalysis: true,
+        synthetic: true,
+        steps: [
+          { step: 1, beadColor: 'B', synthetic: true, confirmed: true, confidenceRtMs: randomInt(350,1800) },
+          { step: 2, beadColor: 'R', synthetic: true, confirmed: true, confidenceRtMs: randomInt(350,1800) }
+        ]
+      };
+      session.beadsTraining.steps.forEach(step => {
+        const pA = randomInt(0,100);
+        step.probabilityJarAPct = pA;
+        step.probabilityJarBPct = 100 - pA;
+        step.confidencePct = Math.max(pA, 100-pA);
+        step.confidenceInMostLikelyJarPct = step.confidencePct;
+        step.beliefDirection = pA > 50 ? 'A' : pA < 50 ? 'B' : 'equal';
+      });
+
+      let task = session.beadsTask;
+      if (!task) {
+        task = {
+          protocol: 'draws_to_decision_with_sequential_probability_estimates',
+          protocolVersion: 'beads_probability_scale_v2_2026-12-04',
+          probabilityScale: { type: 'constant_sum', primary: 'probabilityJarAPct', complementary: 'probabilityJarBPct', range: [0,100], anchors: { 0:'Jar B', 50:'equally likely', 100:'Jar A' } },
+          targetJarAssignmentMethod: 'balanced_random_schedule_three_A_three_B',
+          startedAt: now,
+          completedAt: null,
+          targetJarSchedule: shuffle(['A','A','A','B','B','B']),
+          currentSeriesIndex: 0,
+          series: []
+        };
+        session.beadsTask = task;
+      }
+      if (!Array.isArray(task.targetJarSchedule) || task.targetJarSchedule.length !== 6) {
+        task.targetJarSchedule = shuffle(['A','A','A','B','B','B']);
+      }
+      if (!Array.isArray(task.series)) task.series = [];
+
+      for (let index = 0; index < BEADS_SERIES_PLAN.length; index++) {
+        const plan = BEADS_SERIES_PLAN[index];
+        const targetJar = task.targetJarSchedule[index];
+        if (task.series[index]?.completedAt) continue;
+        const startedAt = new Date().toISOString();
+        const jarA = buildJarComposition(plan, targetJar, 'A');
+        const jarB = buildJarComposition(plan, targetJar, 'B');
+        const record = {
+          seriesNumber: plan.number,
+          ratio: plan.ratio,
+          majorPercent: plan.majorPercent,
+          colors: { first: plan.colorA, second: plan.colorB },
+          targetColor: plan.targetColor,
+          targetJar,
+          targetJarAssignedAt: startedAt,
+          targetJarAssignmentMethod: 'preassigned_at_series_start_and_fixed_until_series_end',
+          jarA,
+          jarB,
+          compositionOrder: getJarCompositionOrder(plan, targetJar),
+          predeterminedSequence: plan.sequence.slice(),
+          draws: [],
+          startedAt,
+          completedAt: null,
+          drawsToDecision: null,
+          selectedJar: null,
+          isCorrect: null,
+          correct: null,
+          synthetic: true
+        };
+        const drawCount = randomInt(1,20);
+        for (let stepIndex = 0; stepIndex < drawCount; stepIndex++) {
+          const probabilityA = randomInt(0,100);
+          const probabilityB = 100 - probabilityA;
+          const isDecision = stepIndex === drawCount - 1;
+          const selectedJar = isDecision ? (Math.random() < 0.5 ? 'A' : 'B') : null;
+          const confidence = Math.max(probabilityA, probabilityB);
+          record.draws.push({
+            stepNumber: stepIndex + 1,
+            beadColor: plan.sequence[stepIndex],
+            confidencePct: confidence,
+            confidenceInMostLikelyJarPct: confidence,
+            probabilityJarAPct: probabilityA,
+            probabilityJarBPct: probabilityB,
+            pendingProbabilityJarAPct: probabilityA,
+            pendingConfidencePct: confidence,
+            beliefDirection: probabilityA > 50 ? 'A' : probabilityA < 50 ? 'B' : 'equal',
+            confidenceRtMs: randomInt(350,2200),
+            confidenceConfirmedAt: new Date().toISOString(),
+            action: isDecision ? 'choose_' + selectedJar : 'draw_next',
+            actionRtMs: randomInt(250,1600),
+            actionAt: new Date().toISOString(),
+            presentedAt: new Date().toISOString(),
+            synthetic: true
+          });
+          if (isDecision) record.selectedJar = selectedJar;
+        }
+        const first = record.draws[0];
+        const last = record.draws[record.draws.length - 1];
+        record.drawsToDecision = drawCount;
+        record.isCorrect = record.selectedJar === record.targetJar;
+        record.correct = record.isCorrect;
+        record.initialProbabilityJarAPct = first.probabilityJarAPct;
+        record.initialProbabilityJarBPct = first.probabilityJarBPct;
+        record.finalProbabilityJarAPct = last.probabilityJarAPct;
+        record.finalProbabilityJarBPct = last.probabilityJarBPct;
+        record.initialConfidencePct = first.confidenceInMostLikelyJarPct;
+        record.finalConfidencePct = last.confidenceInMostLikelyJarPct;
+        record.initialFavoredJar = first.beliefDirection;
+        record.finalFavoredJar = last.beliefDirection;
+        record.presentedSequence = record.draws.map(item => item.beadColor);
+        record.completedAt = new Date().toISOString();
+        record.durationMs = Date.parse(record.completedAt) - Date.parse(record.startedAt);
+        task.series[index] = record;
+      }
+      task.currentSeriesIndex = BEADS_SERIES_PLAN.length;
+      task.completedAt = task.completedAt || new Date().toISOString();
+      session.syntheticData.beadsTask = true;
+      session.phase = 'instructions';
+      updateAndSave();
+      renderInstructions();
     }
 
     function beginBeadsSeries() {
@@ -2361,6 +2684,7 @@
           targetJarAssignmentMethod: 'preassigned_at_series_start_and_fixed_until_series_end',
           jarA,
           jarB,
+          compositionOrder: getJarCompositionOrder(plan, targetJar),
           predeterminedSequence: plan.sequence.slice(),
           draws: [],
           startedAt: new Date().toISOString(),
@@ -2373,6 +2697,7 @@
           finalConfidencePct: null
         };
       }
+      if (!task.series[index].compositionOrder) task.series[index].compositionOrder = getJarCompositionOrder(plan, targetJar);
       session.phase = 'beads_testing';
       beadsBeadOnset = null;
       beadsActionOnset = null;
@@ -2394,8 +2719,9 @@
       const step = draws.length ? draws[draws.length - 1] : null;
       if (resumed && step && step.confidencePct === null) step.confidenceTimingRestartedAfterResume = true;
       if (resumed && step && step.confidencePct !== null && step.action === null) step.actionTimingRestartedAfterResume = true;
-      const variant = draws.length % JAR_PATHS.length;
+      const variant = index % JAR_PATHS.length;
       const currentColor = step ? BEAD_COLORS[step.beadColor] : null;
+      const previousOrder = index > 0 ? (task.series[index - 1]?.compositionOrder || null) : null;
       const isUnconfirmed = step && step.confidencePct === null;
       const isAwaitingAction = step && step.confidencePct !== null && step.action === null;
       const targetJar = record.targetJar;
@@ -2404,9 +2730,10 @@
           <div class="beads-head">
             <div class="beads-progress">Серия ${plan.number} из 6 <span class="beads-ratio">· ${plan.ratio}</span></div>
             <div class="beads-progress-track"><div class="beads-progress-bar" style="width:${Math.round((plan.number - 1) / 6 * 100)}%"></div></div>
+            ${session.testCode ? '<button class="btn btn-tonal random-answers-btn" id="beads-random-answers">Случайные ответы</button>' : ''}
           </div>
           <div class="beads-source-note">Одна банка выбрана на всю серию</div>
-          ${renderJarPair(plan, targetJar, variant, `series-${plan.number}`)}
+          ${renderJarPair(plan, targetJar, variant, `series-${plan.number}`, previousOrder)}
           ${step ? `<div class="beads-stimulus"><span class="bead-current" style="background:${currentColor.hex}"></span><span class="bead-color-name">${currentColor.label}</span></div>` : '<div class="beads-stimulus"><span class="beads-series-done"> </span></div>'}
           ${beadHistoryMarkup(draws)}
           ${isUnconfirmed ? `
@@ -2417,6 +2744,7 @@
                 <span class="beads-probability-side">Банка Б <output id="beads-probability-b">${100 - (step.pendingProbabilityJarAPct ?? 50)}%</output></span>
               </div>
               <div class="beads-slider-row"><input class="beads-slider" id="beads-confidence" type="range" min="0" max="100" step="1" value="${step.pendingProbabilityJarAPct ?? 50}"></div>
+              ${probabilityScaleBanksMarkup()}
               <div class="beads-scale-anchors"><span>0% · точно Б</span><span>50% · поровну</span><span>100% · точно А</span></div>
               <p class="beads-scale-note">Вероятности А и Б в сумме дают 100%</p>
               <div class="beads-confirm"><button class="btn btn-primary" id="beads-confirm-confidence">Подтвердить оценку</button></div>
@@ -2452,6 +2780,7 @@
         document.getElementById('beads-choose-b').addEventListener('click', () => chooseBeadsAction('B'));
         requestAnimationFrame(() => requestAnimationFrame(() => { beadsActionOnset = performance.now(); }));
       }
+      document.getElementById('beads-random-answers')?.addEventListener('click', generateRandomBeadsAnswers);
       if (resumed) {
         session.visibilityEvents.push({ type: 'beads_session_resumed', at: new Date().toISOString() });
       }
@@ -2521,7 +2850,7 @@
       const step = record?.draws?.[record.draws.length - 1];
       if (!step || step.confidencePct === null || step.action !== null) return;
       const now = performance.now();
-      step.action = action === 'continue' ? 'draw_next' : `choose_${action}`;
+      step.action = action === 'continue' ? 'draw_next' : 'choose_' + action;
       step.actionRtMs = beadsActionOnset === null ? null : Math.max(0, Math.round(now - beadsActionOnset));
       step.actionAt = new Date().toISOString();
       beadsActionOnset = null;
@@ -2531,7 +2860,18 @@
         pullBead();
         return;
       }
-      finishBeadsSeries(action);
+      const choiceButton = document.getElementById(action === 'A' ? 'beads-choose-a' : 'beads-choose-b');
+      const otherButton = document.getElementById(action === 'A' ? 'beads-choose-b' : 'beads-choose-a');
+      const composition = action === 'A' ? record.jarA : record.jarB;
+      const accent = BEAD_COLORS[composition.dominantColor].hex;
+      if (choiceButton) {
+        choiceButton.style.setProperty('--choice-glow', accent);
+        choiceButton.classList.add('beads-choice-selected');
+        choiceButton.disabled = true;
+      }
+      if (otherButton) otherButton.disabled = true;
+      updateAndSave();
+      window.setTimeout(() => finishBeadsSeries(action), 360);
     }
 
     function finishBeadsSeries(selectedJar) {
@@ -2595,31 +2935,29 @@
     function finishSession() {
       if (!session || session.phase === 'finished') return;
       setExperimentLayout(false);
+      setQuestionnaireLayout(false);
+      document.body.classList.remove('welcome-active');
       session.phase = 'finished';
       session.completedAt = new Date().toISOString();
       session.feedback = null;
       if (session.beadsTask && !session.beadsTask.completedAt) session.beadsTask.completedAt = session.completedAt;
       updateAndSave();
-      try { localStorage.setItem(completeKey(session.code), session.completedAt); }
-      catch (error) { console.error('Не удалось отметить завершение', error); }
+      if (!session.testCode) {
+        try { localStorage.setItem(completeKey(session.code), session.completedAt); }
+        catch (error) { console.error('Не удалось отметить завершение', error); }
+      }
       const report = buildReport();
-      const completedSeries = session.beadsTask?.series?.filter(item => item?.completedAt).length || 0;
-      const totalDraws = session.beadsTask?.series?.reduce((sum, item) => sum + (item?.draws?.length || 0), 0) || 0;
-      app.innerHTML = `
-        <section class="panel narrow">
-          <div class="finish-icon" aria-hidden="true">✓</div>
-          <div class="eyebrow">Исследование завершено</div>
-          <h2>Спасибо за участие!</h2>
-          <p>Все этапы исследования завершены. Благодарим за уделённое время.</p>
-          ${session.testMode ? '<div class="notice warning"><strong>Тестовая генерация WCST.</strong> Часть ответов была сгенерирована автоматически и не должна использоваться как реальные данные участника.</div>' : ''}
-          <div class="metric-grid">
-            <div class="metric"><div class="metric-value">${report.wcst.summary.presentedCards}</div><div class="metric-label">Карточек WCST</div></div>
-            <div class="metric"><div class="metric-value">${completedSeries}/6</div><div class="metric-label">Серий Beads Task</div></div>
-            <div class="metric"><div class="metric-value">${totalDraws}</div><div class="metric-label">Извлечено бусин</div></div>
-          </div>
-          <div class="notice warning">Данные прототипа сохранены локально в этом браузере. Для исследовательской работы выгрузите технический протокол.</div>
-          <div class="actions"><button class="btn btn-primary" id="download-report">Выгрузить протокол (JSON)</button></div>
-        </section>`;
+      app.innerHTML =
+        '<section class="panel narrow thank-you-panel">' +
+          '<div class="finish-icon" aria-hidden="true">✓</div>' +
+          '<h2>Спасибо за участие!</h2>' +
+          '<p>Благодарим вас за уделённое время, внимательность и готовность поделиться своими ответами.</p>' +
+          '<p>Ваш вклад важен для этого исследования. Благодаря участию людей с разным опытом и взглядами становится возможным лучше изучать особенности мышления, принятия решений и отношения к собственным убеждениям.</p>' +
+          '<p>Надеемся, что прохождение было для вас понятным и комфортным. Ещё раз спасибо за помощь и участие!</p>' +
+          (session.testMode ? '<div class="notice warning"><strong>Тестовые данные.</strong> Часть ответов была сгенерирована автоматически и не предназначена для исследовательского анализа.</div>' : '') +
+          '<div class="notice">Результаты прохождения сохранены в этом браузере.</div>' +
+          '<div class="actions"><button class="btn btn-primary" id="download-report">Выгрузить протокол (JSON)</button></div>' +
+        '</section>';
       document.getElementById('download-report').addEventListener('click', downloadReport);
     }
 
