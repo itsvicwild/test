@@ -1254,6 +1254,7 @@
     const escapeHtml = (value) => String(value).replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
     const codeKey = code => encodeURIComponent(code.toUpperCase());
     const storageKey = code => STORAGE_PREFIX + codeKey(code);
+    const isTestCode = code => String(code || '').trim().toLowerCase() === 'test';
     const completeKey = code => COMPLETE_PREFIX + codeKey(code);
 
     function allCards() {
@@ -1310,7 +1311,7 @@
 
     function saveSession() {
       if (!session) return;
-      try { localStorage.setItem(storageKey(session.code), JSON.stringify(session)); }
+      try { localStorage.setItem(storageKey(session.storageId || session.code), JSON.stringify(session)); }
       catch (error) { console.error('Не удалось сохранить сессию локально', error); }
     }
 
@@ -1324,20 +1325,25 @@
       }
     }
 
-    function makeSession(code, demographics) {
+    function makeSession(code, demographics, testCode = false) {
       const cards = allCards();
       const firstDeck = shuffle(cards).map(card => ({ ...card, deck: 1 }));
       const secondDeck = shuffle(cards).map(card => ({ ...card, deck: 2 }));
+      const runId = testCode ? ('test_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8)) : null;
       return {
-        version: 3,
+        version: 4,
         prototype: true,
         studyProtocolVersion: STUDY_PROTOCOL_VERSION,
         code,
+        testCode: !!testCode,
+        runId,
+        storageId: testCode ? runId : code,
         demographics: { age: demographics.age, sex: demographics.sex },
         questionnaires: {
           bcis: { answers: {}, scores: null, completedAt: null },
           mcq30: { answers: {}, scores: null, completedAt: null }
         },
+        syntheticData: { questionnaires: [], beadsTask: false, wcst: false },
         startedAt: new Date().toISOString(),
         wcstCompletedAt: null,
         completedAt: null,
@@ -1358,7 +1364,6 @@
         lastSavedAt: new Date().toISOString()
       };
     }
-
 
     function setQuestionnaireLayout(active) {
       document.body.classList.toggle('questionnaire-active', !!active);
@@ -1386,7 +1391,7 @@
       updateAndSave();
       app.innerHTML =
         '<section class="questionnaire-intro">' +
-          '<p class="questionnaire-instruction">Инструкции: Ниже приведены утверждения о том, что люди думают и чувствуют. Пожалуйста, прочитайте внимательно каждое предложение. Оцените, насколько Вы согласны с каждым утверждением, вписывая Х в соответствующую колонку напротив каждого утверждения.</p>' +
+          '<p class="questionnaire-instruction">Инструкции: Ниже приведены утверждения о том, что люди думают и чувствуют. Пожалуйста, прочитайте внимательно каждое предложение. Оцените, насколько Вы согласны с каждым утверждением, выбирая подходящий ответ из колонки напротив каждого утверждения.</p>' +
           '<div class="actions"><button class="btn btn-primary" id="bcis-begin">Начать</button></div>' +
         '</section>';
       document.getElementById('bcis-begin').addEventListener('click', () => {
@@ -1450,7 +1455,9 @@
           '<div class="questionnaire-progress-track"><div class="questionnaire-progress-fill" id="questionnaire-progress-fill" style="width:' + Math.round(answered / items.length * 100) + '%"></div></div>' +
           '<form id="questionnaire-form" novalidate><div class="questionnaire-table">' + header + rows + '</div>' +
           '<div class="questionnaire-error hidden" id="questionnaire-error" role="alert">Ответьте на все утверждения, чтобы продолжить.</div>' +
-          '<div class="questionnaire-actions"><button type="button" class="btn btn-primary" id="questionnaire-continue">' + (isBCIS ? 'К следующему опроснику →' : 'К экспериментам →') + '</button></div></form></section>';
+          '<div class="questionnaire-actions">' +
+            (session.testCode ? '<button type="button" class="btn btn-tonal" id="questionnaire-random">Случайные ответы</button>' : '') +
+            '<button type="button" class="btn btn-primary" id="questionnaire-continue">' + (isBCIS ? 'К следующему опроснику →' : 'К экспериментам →') + '</button></div></form></section>';
       document.getElementById('questionnaire-form').addEventListener('change', event => {
         const input = event.target.closest('input[type="radio"][data-question-number]');
         if (!input) return;
@@ -1464,7 +1471,30 @@
         updateAndSave();
       });
       document.getElementById('questionnaire-continue').addEventListener('click', () => continueQuestionnaire(kind));
+      document.getElementById('questionnaire-random')?.addEventListener('click', () => generateRandomQuestionnaireAnswers(kind));
       updateAndSave();
+    }
+
+    function generateRandomQuestionnaireAnswers(kind) {
+      if (!session?.testCode) return;
+      const accepted = window.confirm('Сгенерировать случайные ответы для всех пунктов этого опросника? Результаты будут помечены как тестовые.');
+      if (!accepted) return;
+      ensureQuestionnaireState();
+      const isBCIS = kind === 'bcis';
+      const count = isBCIS ? BCIS_ITEMS.length : MCQ_ITEMS.length;
+      const section = isBCIS ? session.questionnaires.bcis : session.questionnaires.mcq30;
+      for (let number = 1; number <= count; number++) {
+        section.answers[number] = 1 + Math.floor(Math.random() * 4);
+      }
+      section.synthetic = true;
+      session.testMode = true;
+      session.testModeType = 'random_answers_all_methods';
+      session.syntheticData = session.syntheticData || { questionnaires: [], beadsTask: false, wcst: false };
+      if (!session.syntheticData.questionnaires.includes(kind)) session.syntheticData.questionnaires.push(kind);
+      section.scores = isBCIS ? calculateBCISScores(section.answers) : calculateMCQScores(section.answers);
+      section.completedAt = new Date().toISOString();
+      updateAndSave();
+      continueQuestionnaire(kind);
     }
 
     function calculateBCISScores(answers) {
@@ -1558,27 +1588,25 @@
       const sexValue = values.sex || '';
       app.innerHTML =
         '<section class="panel narrow welcome-panel">' +
-          '<div class="eyebrow">Начало исследования</div><h1>Добро пожаловать</h1>' +
+          '<h1>Добро пожаловать</h1>' +
           '<p class="lead">Для начала введите индивидуальный исследовательский шифр и укажите демографические данные.</p>' +
           '<form id="code-form">' +
             '<label class="field-label" for="participant-code">Исследовательский шифр</label>' +
             '<input class="text-input" id="participant-code" name="code" type="text" autocomplete="off" autocapitalize="characters" maxlength="32" placeholder="Например, A104" value="' + codeValue + '" required>' +
             '<div class="demographics-grid">' +
               '<div class="field-group"><label class="field-label" for="participant-age">Возраст</label>' +
-                '<input class="text-input" id="participant-age" name="age" type="number" inputmode="numeric" min="0" max="120" step="1" placeholder="Полных лет" value="' + ageValue + '" required></div>' +
+                '<input class="text-input" id="participant-age" name="age" type="number" inputmode="numeric" min="0" max="120" step="1" placeholder="Полных лет" value="' + ageValue + '"></div>' +
               '<div class="field-group"><label class="field-label" for="participant-sex">Пол</label>' +
-                '<select class="text-input" id="participant-sex" name="sex" required>' +
+                '<select class="text-input" id="participant-sex" name="sex">' +
                   '<option value="">Выберите</option>' +
                   '<option value="female"' + (sexValue === 'female' ? ' selected' : '') + '>Женский</option>' +
                   '<option value="male"' + (sexValue === 'male' ? ' selected' : '') + '>Мужской</option>' +
-                  '<option value="other"' + (sexValue === 'other' ? ' selected' : '') + '>Другое</option>' +
-                  '<option value="not_specified"' + (sexValue === 'not_specified' ? ' selected' : '') + '>Предпочитаю не указывать</option>' +
                 '</select></div>' +
             '</div>' +
             '<div class="actions"><button class="btn btn-primary" type="submit">Продолжить <span aria-hidden="true">→</span></button></div>' +
           '</form>' +
           (message ? '<div class="notice error" role="alert">' + escapeHtml(message) + '</div>' : '') +
-          '<div class="notice welcome-note">Шифр используется вместо имени. Данные сохраняются в этом браузере.</div>' +
+          '' +
         '</section>';
       document.getElementById('code-form').addEventListener('submit', onCodeSubmit);
       document.getElementById('participant-code').focus();
@@ -1589,35 +1617,39 @@
       const codeInput = document.getElementById('participant-code');
       const ageInput = document.getElementById('participant-age');
       const sexInput = document.getElementById('participant-sex');
-      const values = {
-        code: codeInput.value.trim().toUpperCase(),
-        age: ageInput.value,
-        sex: sexInput.value
-      };
-      if (!/^[A-ZА-ЯЁ0-9_-]{3,32}$/.test(values.code)) {
+      const code = codeInput.value.trim().toUpperCase();
+      const testCode = isTestCode(code);
+      const ageRaw = ageInput.value;
+      const ageValue = Number(ageRaw);
+      const sexValue = sexInput.value;
+      const values = { code, age: ageRaw, sex: sexValue };
+
+      if (!/^[A-ZА-ЯЁ0-9_-]{3,32}$/.test(code)) {
         renderWelcome('Проверьте шифр: используйте от 3 до 32 букв, цифр, дефисов или символов подчёркивания.', values);
         return;
       }
-      const age = Number(values.age);
-      if (values.age === '' || !Number.isInteger(age) || age < 0 || age > 120) {
-        renderWelcome('Укажите возраст полными годами.', values);
-        return;
-      }
-      if (!['female', 'male', 'other', 'not_specified'].includes(values.sex)) {
-        renderWelcome('Выберите вариант пола.', values);
-        return;
-      }
-      if (localStorage.getItem(completeKey(values.code))) {
-        app.innerHTML =
-          '<section class="panel narrow"><div class="eyebrow">Исследование</div><h2>Этот шифр уже использован</h2>' +
-          '<p>В этом браузере уже сохранено завершённое прохождение с данным шифром. Повторный запуск заблокирован.</p>' +
-          '<div class="notice warning">Это ограничение действует только в текущем браузере и является частью прототипа.</div>' +
-          '<div class="actions"><button class="btn btn-outline" id="back-btn">Вернуться</button></div></section>';
-        document.getElementById('back-btn').addEventListener('click', () => renderWelcome('', values));
-        return;
+
+      if (!testCode) {
+        if (ageRaw === '' || !Number.isInteger(ageValue) || ageValue < 0 || ageValue > 120) {
+          renderWelcome('Укажите возраст полными годами.', values);
+          return;
+        }
+        if (!['female', 'male'].includes(sexValue)) {
+          renderWelcome('Выберите пол.', values);
+          return;
+        }
+        if (localStorage.getItem(completeKey(code))) {
+          app.innerHTML =
+            '<section class="panel narrow"><div class="eyebrow">Исследование</div><h2>Этот шифр уже использован</h2>' +
+            '<p>В этом браузере уже сохранено завершённое прохождение с данным шифром. Повторный запуск заблокирован.</p>' +
+            '<div class="notice warning">Повторное прохождение с обычным шифром недоступно.</div>' +
+            '<div class="actions"><button class="btn btn-outline" id="back-btn">Вернуться</button></div></section>';
+          document.getElementById('back-btn').addEventListener('click', () => renderWelcome('', values));
+          return;
+        }
       }
 
-      const existing = loadSession(values.code);
+      const existing = testCode ? null : loadSession(code);
       if (existing && existing.phase !== 'finished' &&
           (existing.studyProtocolVersion !== STUDY_PROTOCOL_VERSION || !existing.questionnaires)) {
         app.innerHTML =
@@ -1628,14 +1660,16 @@
         document.getElementById('back-btn').addEventListener('click', () => renderWelcome('', values));
         return;
       }
+
       if (existing && existing.phase !== 'finished') {
         session = existing;
-        session.version = 3;
-        session.demographics = session.demographics || { age: age, sex: values.sex };
+        session.version = 4;
+        session.demographics = session.demographics || { age: ageValue, sex: sexValue };
         session.questionnaires = session.questionnaires || {
           bcis: { answers: {}, scores: null, completedAt: null },
           mcq30: { answers: {}, scores: null, completedAt: null }
         };
+        session.syntheticData = session.syntheticData || { questionnaires: [], beadsTask: false, wcst: false };
         session.beadsTask = session.beadsTask || null;
         session.beadsTraining = session.beadsTraining || null;
         session.wcstCompletedAt = session.wcstCompletedAt || null;
@@ -1649,7 +1683,10 @@
         return;
       }
 
-      session = makeSession(values.code, { age: age, sex: values.sex });
+      session = makeSession(code, {
+        age: !testCode && Number.isInteger(ageValue) ? ageValue : (Number.isInteger(ageValue) && ageRaw !== '' ? ageValue : null),
+        sex: ['female', 'male'].includes(sexValue) ? sexValue : null
+      }, testCode);
       updateAndSave();
       renderBCISInstructions();
     }
