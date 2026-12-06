@@ -1969,7 +1969,7 @@
       updateAndSave();
       app.innerHTML = `
         <section class="panel">
-          <div class="eyebrow">Инструкция · Задание 2</div>
+          <div class="eyebrow">Инструкция · Эксперимент 1</div>
           <h2>Задание на сортировку карточек</h2>
           <p>Перед вами будут расположены четыре карточки. Ваша задача — подбирать к одной из них каждую предъявляемую карточку.</p>
           <ul class="instruction-list">
@@ -2419,7 +2419,7 @@
       setQuestionnaireLayout(false);
       app.innerHTML =
         '<section class="panel narrow beads-tutorial-intro">' +
-          '<div class="beads-tutorial-kicker">ИНТЕРАКТИВНЫЙ ПРИМЕР</div>' +
+          '<div class="beads-tutorial-kicker">ЭКСПЕРИМЕНТ 2 · ИНТЕРАКТИВНЫЙ ПРИМЕР</div>' +
           '<h2>Давайте попробуем на практике</h2>' +
           '<p>Сейчас вы пройдёте короткий пример прямо в задании. Я буду подсказывать в нужный момент — заранее запоминать правила не нужно.</p>' +
           '<p class="beads-tutorial-muted">Ответы из этого примера не попадут в результаты исследования.</p>' +
@@ -2807,9 +2807,8 @@
       task.currentSeriesIndex = BEADS_SERIES_PLAN.length;
       task.completedAt = task.completedAt || new Date().toISOString();
       session.syntheticData.beadsTask = true;
-      session.phase = 'instructions';
-      updateAndSave();
-      renderInstructions();
+      if(session.testCode){session.phase='test_menu';updateAndSave();renderTestMenu();}
+      else{session.phase='finished';updateAndSave();finishSession();}
     }
 
     function beginBeadsSeries() {
@@ -2817,9 +2816,8 @@
       const task = session.beadsTask;
       if (task.currentSeriesIndex >= BEADS_SERIES_PLAN.length) {
         task.completedAt = task.completedAt || new Date().toISOString();
-        session.phase = 'instructions';
-        updateAndSave();
-        return renderInstructions();
+        if(session.testCode){session.phase='test_menu';updateAndSave();return renderTestMenu();}
+        return finishSession();
       }
       const index = task.currentSeriesIndex;
       const plan = BEADS_SERIES_PLAN[index];
