@@ -1364,6 +1364,43 @@
     @media(prefers-reduced-motion:reduce){.beads-transition-toast{animation:none;}.beads-transition-toast.is-leaving{transition:none;}}
     .jar-ratio-label{display:inline-flex;align-items:center;padding:0;border:0!important;border-radius:0;color:#d4cbdf!important;background:transparent!important;font-weight:650;line-height:1.25;}
     @media(max-width:680px){.jar-ratio-label{font-size:10px;}}
+    .beads-instruction-panel{max-width:920px;text-align:left;}
+    .beads-instruction-panel .eyebrow{margin-bottom:10px;}
+    .beads-instruction-panel h2{margin-bottom:14px;}
+    .beads-instruction-example{margin:16px 0 20px;padding:13px 15px;border:1px solid rgba(214,198,255,.2);border-radius:16px;background:rgba(214,198,255,.045);}
+    .beads-instruction-example-title{font-size:13px;font-weight:850;color:#eee7fa;margin-bottom:8px;}
+    .beads-instruction-panel .beads-jars{width:min(100%,520px);margin:0 auto;gap:14px;}
+    .beads-instruction-panel .jar-panel{max-width:180px;}
+    .beads-instruction-panel .jar-visual{height:clamp(74px,10vw,112px);max-width:105px;}
+    .beads-instruction-panel .jar-name{font-size:11px;}
+    .beads-instruction-panel .jar-ratio{font-size:10px;}
+    .beads-instruction-caption{margin-top:7px;color:#c9bfd7;font-size:11px;line-height:1.45;text-align:center;}
+    .beads-instruction-draw-flow{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;}
+    .beads-instruction-draw-step{min-width:100px;max-width:170px;display:flex;flex-direction:column;align-items:center;gap:6px;color:#e8e1f1;text-align:center;font-size:11px;}
+    .beads-instruction-draw-step small{color:#c9bfd7;line-height:1.35;}
+    .beads-instruction-jar-svg{width:52px;height:58px;display:block;}
+    .beads-instruction-bead{display:block;width:28px;height:28px;border-radius:50%;background:#76aef4;border:1px solid rgba(255,255,255,.4);box-shadow:inset -4px -5px 8px rgba(0,0,0,.2),inset 3px 3px 5px rgba(255,255,255,.45);}
+    .beads-instruction-arrow{font-size:21px;color:#d6c6ff;font-weight:900;}
+    .beads-instruction-probability{max-width:580px;margin:6px auto 0;}
+    .beads-instruction-probability-badge{display:table;margin:0 auto 10px;padding:6px 12px;border:1px solid rgba(214,198,255,.3);border-radius:10px;background:rgba(214,198,255,.1);color:#f5efff;font-size:13px;font-weight:850;}
+    .beads-instruction-probability-track{position:relative;height:9px;border-radius:99px;background:rgba(222,212,239,.28);margin:0 12px;}
+    .beads-instruction-probability-track span{position:absolute;inset:0 auto 0 0;border-radius:inherit;background:#a998c7;}
+    .beads-instruction-probability-track i{position:absolute;top:50%;width:18px;height:18px;border:3px solid #fff;border-radius:50%;background:#d6c6ff;transform:translate(-50%,-50%);}
+    .beads-instruction-probability-labels{display:flex;justify-content:space-between;gap:6px;margin-top:8px;color:#cfc4dc;font-size:10px;}
+    .beads-instruction-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;}
+    .beads-instruction-actions span{padding:9px 12px;border:1px solid rgba(214,198,255,.24);border-radius:11px;background:rgba(214,198,255,.07);color:#eee7f6;font-size:11px;font-weight:750;}
+    .beads-help-wrap{position:relative;display:flex;align-items:center;justify-content:center;flex:0 0 auto;z-index:30;}
+    .beads-help-trigger{display:grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid rgba(220,210,239,.48);border-radius:50%;background:rgba(214,198,255,.13);color:#f7f1ff;font-size:17px;font-weight:950;cursor:pointer;}
+    .beads-help-trigger:hover,.beads-help-trigger:focus-visible{outline:none;border-color:#e7dcff;background:rgba(214,198,255,.25);box-shadow:0 0 0 3px rgba(214,198,255,.12);}
+    .beads-help-tooltip{display:none;position:absolute;top:calc(100% + 8px);right:0;width:min(300px,calc(100vw - 34px));padding:13px 15px;border:1px solid rgba(220,210,239,.38);border-radius:14px;background:rgba(38,34,47,.98);box-shadow:0 12px 30px rgba(0,0,0,.35);color:#f5efff;text-align:left;}
+    .beads-help-tooltip strong{display:block;font-size:13px;margin-bottom:5px;}
+    .beads-help-tooltip p{margin:0;color:#ddd4e8;font-size:12px;line-height:1.5;}
+    .beads-help-wrap:hover .beads-help-tooltip,.beads-help-wrap:focus-within .beads-help-tooltip,.beads-help-wrap.is-open .beads-help-tooltip{display:block;}
+    .beads-training-page{position:relative;padding-top:52px;}
+    .beads-training-page>.beads-help-wrap{position:absolute;top:14px;right:15px;}
+    .beads-training-top{padding-right:42px;}
+    .beads-training-feedback{margin:15px 0;}
+    @media(max-width:680px){.beads-instruction-panel{padding:20px 14px;}.beads-instruction-example{padding:11px 9px;margin:12px 0 15px;}.beads-instruction-draw-flow{gap:7px;}.beads-instruction-draw-step{min-width:78px;max-width:105px;font-size:10px;}.beads-instruction-arrow{font-size:17px;}.beads-instruction-probability-labels{font-size:9px;}.beads-instruction-actions span{font-size:10px;padding:8px 9px;}.beads-training-page{padding-top:48px;}.beads-training-page>.beads-help-wrap{top:11px;right:11px;}}
 </style>
 </head>
 <body>
@@ -2406,7 +2443,7 @@
         bcisCompletedAt: session.questionnaires?.bcis?.completedAt || null,
         mcq30CompletedAt: session.questionnaires?.mcq30?.completedAt || null,
         beadsTask,
-        beadsTraining: session.beadsTraining ? { completed: !!session.beadsTraining.completed, practiceSteps: session.beadsTraining.stepsPresented || 3, selectedJar: session.beadsTraining.selectedJar || null, isCorrect: session.beadsTraining.isCorrect ?? null, excludedFromAnalysis: true } : null,
+        beadsTraining: session.beadsTraining ? { completed: !!session.beadsTraining.completed, practiceSteps: session.beadsTraining.stepsPresented || 3, excludedFromAnalysis: true } : null,
         wcst,
         completedAt: session.completedAt,
         testMode: session.testMode ? (session.testModeType || 'synthetic_test_responses') : 'manual_participant_responses',
@@ -2459,40 +2496,38 @@
       updateAndSave();
       setExperimentLayout(false);
       setQuestionnaireLayout(false);
+      const examplePlan = { ratio: '85:15', majorPercent: 85, colorA: 'B', colorB: 'R', targetColor: 'B' };
+      const bankImages = renderJarPair(examplePlan, 'A', 0, 'instruction-banks');
+      const beadImage = '<span class="beads-instruction-bead" aria-hidden="true"></span>';
+      const smallJarA = jarSvg(buildJarComposition(examplePlan, 'A', 'A'), 0, 'instruction-return-a');
+      const smallJarB = jarSvg(buildJarComposition(examplePlan, 'A', 'B'), 0, 'instruction-return-b');
       app.innerHTML =
         '<section class="panel narrow beads-instruction-panel">' +
-          '<div class="beads-tutorial-kicker">ЭКСПЕРИМЕНТ 2</div>' +
-          '<h2>Задание «Бусины»</h2>' +
-          '<p>Перед вами две банки с бусинами двух цветов. Состав каждой банки показан на экране: в одной банке больше бусин одного цвета, а в другой — другого. Ваша задача — по выпавшим бусинам оценивать, из какой банки компьютер берёт их в этой серии.</p>' +
-          '<div class="beads-how-it-works" aria-label="Схема выполнения задания">' +
-            '<div class="beads-how-title">Как проходит одна серия</div>' +
-            '<div class="beads-flow-banks">' +
-              '<div class="beads-flow-bank"><strong>БАНКА А</strong><span>85 синих · 15 красных</span></div>' +
-              '<div class="beads-flow-bank"><strong>БАНКА Б</strong><span>15 синих · 85 красных</span></div>' +
-            '</div>' +
-            '<div class="beads-flow-arrow">↓ Компьютер случайно выбирает одну банку</div>' +
-            '<div class="beads-hidden-choice"><span class="beads-hidden-icon">?</span><span><strong>Выбор скрыт</strong><small>Вы не узнаёте, какая банка была выбрана</small></span></div>' +
-            '<div class="beads-flow-arrow">↓ Бусины извлекаются по одной с возвращением</div>' +
-            '<div class="beads-flow-steps">' +
-              '<div><b>1</b><strong>Достаёт</strong><small>одну бусину</small></div>' +
-              '<span class="beads-flow-chevron">→</span>' +
-              '<div><b>2</b><strong>Показывает</strong><small>её цвет</small></div>' +
-              '<span class="beads-flow-chevron">→</span>' +
-              '<div><b>3</b><strong>Возвращает</strong><small>в ту же банку</small></div>' +
-            '</div>' +
-            '<div class="beads-flow-arrow">↓ После каждой бусины</div>' +
-            '<div class="beads-flow-decision"><strong>Оцените вероятность</strong><span>Обновите оценку и решите: продолжить наблюдение или выбрать банку</span></div>' +
-          '</div>' +
+          '<div class="eyebrow">Инструкция · Задание 1 · Beads Task</div>' +
+          '<h2>Задача с бусинами</h2>' +
+          '<p>Перед вами две банки с бусинами двух цветов. Их составы показаны на экране: в одной банке больше бусин одного цвета, во второй — другого.</p>' +
+          '<div class="beads-instruction-example"><div class="beads-instruction-example-title">Например, банки могут выглядеть так</div>' + bankImages + '<div class="beads-instruction-caption">Состав каждой банки указан под её изображением. В ходе задания составы могут меняться.</div></div>' +
           '<ul class="beads-instruction-list">' +
             '<li>В начале каждой серии компьютер заранее выбирает одну банку — А или Б. В течение всей серии бусины берутся только из неё; выбранная банка не меняется.</li>' +
-            '<li>Бусины извлекаются по одной с возвращением: после показа каждая бусина возвращается в ту же банку. Поэтому состав банок остаётся неизменным в рамках серии.</li>' +
-            '<li>После каждой бусины укажите вероятность того, что компьютер выбрал Банку А. Например, А — 70%, Б — 30%. Эти две вероятности всегда в сумме дают 100%.</li>' +
-            '<li>0% означает, что, по вашей оценке, выбрана Банка Б; 50% — обе банки одинаково вероятны; 100% — выбрана Банка А.</li>' +
-            '<li>После подтверждения оценки вы самостоятельно решаете: вытянуть следующую бусину или остановиться и выбрать Банку А либо Банку Б. Выбирать банку можно после любой бусины.</li>' +
-            '<li>В одной серии можно увидеть не более 20 бусин. Всего в задании 6 серий.</li>' +
-            '<li>Между сериями банки могут поменяться местами, а соотношение бусин в них может измениться. В первых трёх сериях используется соотношение 85:15, в следующих трёх — 60:40. Каждый раз ориентируйтесь на текущие подписи и состав банок.</li>' +
+            '<li>Бусины извлекаются по одной с возвращением: после показа каждая бусина возвращается в выбранную банку. Поэтому состав банок в рамках серии остаётся прежним.</li>' +
           '</ul>' +
-          '<p>Перед основным заданием вы пройдёте короткий интерактивный пример максимум из трёх бусин. После каждой бусины вы сможете самостоятельно решить, продолжить или выбрать банку. Пример не войдёт в результаты исследования.</p>' +
+          '<div class="beads-instruction-example beads-instruction-draw-example"><div class="beads-instruction-example-title">Как выглядит извлечение с возвращением</div>' +
+            '<div class="beads-instruction-draw-flow"><div class="beads-instruction-draw-step">' + smallJarA + '<small>Бусина берётся из банки</small></div><span class="beads-instruction-arrow">→</span><div class="beads-instruction-draw-step">' + beadImage + '<small>Цвет показывается вам</small></div><span class="beads-instruction-arrow">→</span><div class="beads-instruction-draw-step">' + smallJarB + '<small>Бусина возвращается в ту же банку</small></div></div>' +
+            '<div class="beads-instruction-caption">Это одна и та же бусина: её не убирают из банки после показа.</div></div>' +
+          '<ul class="beads-instruction-list">' +
+            '<li>После каждой бусины укажите вероятность того, что выбрана Банка А. Например, А — 70%, Б — 30%. Две оценки всегда в сумме дают 100%.</li>' +
+          '</ul>' +
+          '<div class="beads-instruction-example"><div class="beads-instruction-example-title">Пример ответа на шкале вероятности</div><div class="beads-instruction-probability"><div class="beads-instruction-probability-badge">А — 70% · Б — 30%</div><div class="beads-instruction-probability-track"><span style="width:70%"></span><i style="left:70%"></i></div><div class="beads-instruction-probability-labels"><span>0% · Банка Б</span><span>50%</span><span>100% · Банка А</span></div></div><div class="beads-instruction-caption">Это только пример оформления оценки, а не правильный или рекомендуемый ответ.</div></div>' +
+          '<ul class="beads-instruction-list">' +
+            '<li>0% означает, что выбрана Банка Б; 50% — обе банки одинаково вероятны; 100% — выбрана Банка А.</li>' +
+            '<li>После оценки можно запросить следующую бусину или остановиться и окончательно выбрать Банку А либо Банку Б.</li>' +
+          '</ul>' +
+          '<div class="beads-instruction-example"><div class="beads-instruction-example-title">После подтверждения оценки доступны следующие действия</div><div class="beads-instruction-actions"><span>Вытянуть следующую бусину</span><span>Выбрать Банку А</span><span>Выбрать Банку Б</span></div><div class="beads-instruction-caption">Решение о продолжении или остановке вы принимаете самостоятельно.</div></div>' +
+          '<ul class="beads-instruction-list">' +
+            '<li>В каждой серии можно увидеть не более 20 бусин. Всего будет 6 серий.</li>' +
+          '</ul>' +
+          '<p>Пожалуйста, отнеситесь к заданию со всей серьёзностью и внимательно выполняйте каждый шаг. Если вы забудете, что требуется делать, во время примера и основного задания можно воспользоваться подсказкой в правом верхнем углу.</p>' +
+          '<p>Сначала вы пройдёте короткий интерактивный пример максимум из трёх бусин. Он поможет освоить порядок действий и не войдёт в результаты исследования.</p>' +
           '<label class="read-check"><input type="checkbox" id="beads-instruction-read"><span>Я прочитал(а) инструкцию и готов(а) к примеру.</span></label>' +
           '<div class="actions"><button class="btn btn-primary" id="beads-start-training" disabled>Начать пример →</button></div>' +
         '</section>';
@@ -2510,7 +2545,7 @@
             { step: 3, beadColor: 'B', confidencePct: null, probabilityJarAPct: null, probabilityJarBPct: null, pendingProbabilityJarAPct: 50, pendingConfidencePct: 50, confidenceRtMs: null, confirmed: false }
           ],
           completed: false,
-          tutorialVersion: 3,
+          tutorialVersion: 4,
           excludedFromAnalysis: true
         };
         session.phase = 'beads_training';
@@ -2518,7 +2553,6 @@
         renderBeadsTraining();
       });
     }
-
     function buildJarComposition(plan, targetJar, jarName) {
       const target = jarName === targetJar;
       const dominantColor = target ? plan.targetColor : (plan.targetColor === plan.colorA ? plan.colorB : plan.colorA);
@@ -2606,6 +2640,36 @@
       }).join('')}</div>`;
     }
 
+    function beadsHelpMarkup() {
+      return '<div class="beads-help-wrap"><button class="beads-help-trigger" type="button" aria-label="Краткая подсказка по заданию" aria-controls="beads-help-tooltip" aria-expanded="false">?</button><div class="beads-help-tooltip" id="beads-help-tooltip" role="tooltip"><strong>Краткая подсказка</strong><p>Сравните состав Банок А и Б. После каждой бусины укажите вероятность того, что компьютер выбрал Банку А, и подтвердите оценку. Затем решите: вытянуть следующую бусину или выбрать Банку А либо Банку Б. Каждая бусина возвращается в ту же банку; источник не меняется в течение серии.</p></div></div>';
+    }
+
+    function bindBeadsHelp() {
+      document.querySelectorAll('.beads-help-trigger').forEach(button => {
+        button.addEventListener('click', () => {
+          const wrap = button.closest('.beads-help-wrap');
+          if (!wrap) return;
+          const isOpen = wrap.classList.toggle('is-open');
+          button.setAttribute('aria-expanded', String(isOpen));
+        });
+        button.addEventListener('keydown', event => {
+          if (event.key === 'Escape') {
+            const wrap = button.closest('.beads-help-wrap');
+            wrap?.classList.remove('is-open');
+            button.setAttribute('aria-expanded', 'false');
+            button.blur();
+          }
+        });
+      });
+    }
+
+    function scrollBeadsTutorialToTop() {
+      requestAnimationFrame(() => {
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+        window.scrollTo(0, 0);
+      });
+    }
     function updateBeadsSliderIndicator(slider, output) {
       if (!slider || !output) return;
       const control = slider.closest('.beads-slider-control');
@@ -2654,40 +2718,52 @@
       const color = BEAD_COLORS[step.beadColor];
       const plan = { ratio: '85:15', majorPercent: 85, colorA: 'B', colorB: 'R', targetColor: 'B' };
       const confirmed = !!step.confirmed;
-      const isLast = training.stepIndex >= training.steps.length - 1;
-      const prompt = confirmed
-        ? 'Вы подтвердили оценку. Теперь самостоятельно решите: завершить серию, выбрав одну из банок, или продолжить наблюдение и получить следующую бусину.'
-        : 'Посмотрите на состав обеих банок и на выпавшую бусину. Передвиньте ползунок, чтобы указать свою оценку вероятности выбора Банки А, затем подтвердите её.';
+      const isFirst = training.stepIndex === 0;
+      const isSecond = training.stepIndex === 1;
+      const isThird = training.stepIndex >= 2;
+      let promptTitle = 'Ваша оценка вероятности';
+      let promptText = 'Посмотрите на состав обеих банок и на выпавшую бусину. Укажите на шкале вероятность того, что компьютер выбрал Банку А, затем подтвердите оценку.';
+      if (confirmed && isFirst) {
+        promptTitle = 'Теперь вытяните ещё одну бусину';
+        promptText = 'В пробном примере после первого наблюдения перейдите ко второй бусине. Нажмите кнопку ниже, чтобы продолжить.';
+      } else if (confirmed && isSecond) {
+        promptTitle = 'Решите, продолжить или остановиться';
+        promptText = 'Вы уже увидели две бусины. Можно вытянуть ещё одну или прямо сейчас выбрать Банку А либо Банку Б.';
+      } else if (confirmed && isThird) {
+        promptTitle = 'Сделайте окончательный выбор';
+        promptText = 'В пробном примере вы увидели три бусины. Выберите Банку А или Банку Б. В основном исследовании можно будет вытянуть больше трёх бусин — вплоть до 20 в одной серии — прежде чем принять решение.';
+      }
+      let actionMarkup = '';
+      if (confirmed && isFirst) {
+        actionMarkup = '<div class="beads-training-actions"><p class="beads-training-action-hint">Продолжите пример: получите второе наблюдение.</p><button class="btn btn-primary beads-training-primary beads-training-continue" id="training-next">Вытянуть вторую бусину →</button></div>';
+      } else if (confirmed && isSecond) {
+        actionMarkup = '<div class="beads-training-actions"><p class="beads-training-action-hint">Ваше решение</p><button class="btn btn-outline" id="training-pick-a">Выбрать Банку А</button><button class="btn btn-outline" id="training-pick-b">Выбрать Банку Б</button><button class="btn btn-primary beads-training-primary beads-training-continue" id="training-next">Вытянуть третью бусину →</button></div>';
+      } else if (confirmed && isThird) {
+        actionMarkup = '<div class="beads-training-actions"><p class="beads-training-action-hint">Выберите банку, из которой, по вашему мнению, вытягивались бусины.</p><button class="btn btn-outline" id="training-pick-a">Выбрать Банку А</button><button class="btn btn-outline" id="training-pick-b">Выбрать Банку Б</button><p class="beads-training-limit">В основном исследовании можно продолжать наблюдение дольше трёх бусин.</p></div>';
+      }
       app.innerHTML =
         '<section class="panel beads-training-page">' +
           '<div class="beads-training-top"><div><div class="beads-tutorial-kicker">ИНТЕРАКТИВНЫЙ ПРИМЕР · ЗАДАНИЕ «БУСИНЫ»</div><h2>Попробуйте выполнить задание самостоятельно</h2></div><div class="beads-training-count">Бусина ' + (training.stepIndex + 1) + ' из 3</div></div>' +
+          beadsHelpMarkup() +
           '<div class="beads-training-progress"><span style="width:' + ((training.stepIndex + (confirmed ? 1 : 0)) / 3 * 100) + '%"></span></div>' +
-          '<aside class="beads-coach beads-coach-large" aria-live="polite"><div class="beads-coach-copy"><strong>' + (confirmed ? 'Что делать дальше?' : 'Ваша оценка вероятности') + '</strong><p>' + prompt + '</p></div></aside>' +
-          '<div class="beads-training-section">' +
-            '<div class="beads-section-heading"><span class="beads-section-number">1</span><div><strong>Состав банок</strong><small>Сравните, сколько бусин каждого цвета находится в каждой банке</small></div></div>' +
+          '<aside class="beads-coach beads-coach-large" aria-live="polite"><div class="beads-coach-copy"><strong>' + promptTitle + '</strong><p>' + promptText + '</p></div></aside>' +
+          '<div class="beads-training-section"><div class="beads-section-heading"><span class="beads-section-number">1</span><div><strong>Состав банок</strong><small>Сравните, сколько бусин каждого цвета находится в каждой банке</small></div></div>' +
             renderJarPair(plan, 'A', 0, 'training') +
           '</div>' +
-          '<div class="beads-training-section beads-observation">' +
-            '<div class="beads-section-heading"><span class="beads-section-number">2</span><div><strong>Выпавшая бусина</strong><small>После показа бусина возвращается в ту же банку</small></div></div>' +
+          '<div class="beads-training-section beads-observation"><div class="beads-section-heading"><span class="beads-section-number">2</span><div><strong>Выпавшая бусина</strong><small>После показа бусина возвращается в ту же банку</small></div></div>' +
             '<div class="beads-training-bead-row"><div class="beads-training-current-bead" style="--bead-color:' + color.hex + '"><span></span></div><div><strong>' + color.label + ' бусина</strong><small>Наблюдение ' + (training.stepIndex + 1) + '</small></div></div>' +
-            '<div class="beads-training-history-label">Последовательность наблюдений</div>' +
-            beadHistoryMarkup(training.steps.slice(0, training.stepIndex + 1)) +
+            '<div class="beads-training-history-label">Последовательность наблюдений</div>' + beadHistoryMarkup(training.steps.slice(0, training.stepIndex + 1)) +
           '</div>' +
-          (!confirmed
-            ? '<div class="beads-training-section beads-training-estimate"><div class="beads-section-heading"><span class="beads-section-number">3</span><div><strong>Оценка вероятности</strong><small>Какова вероятность, что компьютер выбрал Банку А?</small></div></div>' +
-              '<div class="beads-confidence beads-tutorial-focus"><label class="beads-confidence-label" for="training-confidence">Укажите вероятность выбора Банки А</label>' +
-              '<div class="beads-slider-row"><div class="beads-slider-control"><output class="beads-slider-value" id="training-slider-value">' + (step.pendingProbabilityJarAPct ?? 50) + '%</output>' +
-              '<input class="beads-slider" id="training-confidence" type="range" min="0" max="100" step="1" value="' + (step.pendingProbabilityJarAPct ?? 50) + '"></div></div>' +
-              '<div class="beads-training-scale-labels"><span>0% · Банка Б</span><span>50% · поровну</span><span>100% · Банка А</span></div>' +
-              '<div class="beads-confirm"><button class="btn btn-primary beads-training-primary" id="training-confirm">Подтвердить оценку →</button></div></div></div>'
-            : '<div class="beads-training-feedback"><span class="beads-feedback-check">✓</span><div><strong>Оценка сохранена</strong><p>Теперь сделайте следующий шаг самостоятельно. После оценки можно выбрать одну из банок или продолжить извлечение.</p></div></div>' +
-              '<div class="beads-training-actions"><p class="beads-training-action-hint">Ваше решение</p>' +
-              '<button class="btn btn-outline" id="training-pick-a">Выбрать Банку А</button>' +
-              '<button class="btn btn-outline" id="training-pick-b">Выбрать Банку Б</button>' +
-              (!isLast ? '<button class="btn btn-primary beads-training-primary beads-training-continue" id="training-next">Вытянуть следующую бусину</button>' : '<p class="beads-training-limit">В примере показаны все три бусины. Выберите банку, чтобы завершить серию.</p>') +
-              '</div>') +
+          (!confirmed ? '<div class="beads-training-section beads-training-estimate"><div class="beads-section-heading"><span class="beads-section-number">3</span><div><strong>Оценка вероятности</strong><small>Какова вероятность, что компьютер выбрал Банку А?</small></div></div>' +
+            '<div class="beads-confidence beads-tutorial-focus"><label class="beads-confidence-label" for="training-confidence">Укажите вероятность выбора Банки А</label>' +
+            '<div class="beads-slider-row"><div class="beads-slider-control"><output class="beads-slider-value" id="training-slider-value">' + (step.pendingProbabilityJarAPct ?? 50) + '%</output>' +
+            '<input class="beads-slider" id="training-confidence" type="range" min="0" max="100" step="1" value="' + (step.pendingProbabilityJarAPct ?? 50) + '"></div></div>' +
+            '<div class="beads-training-scale-labels"><span>0% · Банка Б</span><span>50% · поровну</span><span>100% · Банка А</span></div>' +
+            '<div class="beads-confirm"><button class="btn btn-primary beads-training-primary" id="training-confirm">Подтвердить оценку →</button></div></div></div>' :
+            '<div class="beads-training-feedback"><span class="beads-feedback-check">✓</span><div><strong>Оценка сохранена</strong><p>Теперь выполните следующий шаг самостоятельно.</p></div></div>' + actionMarkup) +
         '</section>';
-
+      bindBeadsHelp();
+      scrollBeadsTutorialToTop();
       const slider = document.getElementById('training-confidence');
       if (slider) {
         const indicator = document.getElementById('training-slider-value');
@@ -2719,8 +2795,8 @@
         requestAnimationFrame(() => requestAnimationFrame(() => { beadsBeadOnset = performance.now(); }));
       }
       if (confirmed) {
-        document.getElementById('training-pick-a').addEventListener('click', () => completeBeadsTraining('A'));
-        document.getElementById('training-pick-b').addEventListener('click', () => completeBeadsTraining('B'));
+        document.getElementById('training-pick-a')?.addEventListener('click', () => completeBeadsTraining('A'));
+        document.getElementById('training-pick-b')?.addEventListener('click', () => completeBeadsTraining('B'));
         document.getElementById('training-next')?.addEventListener('click', () => {
           if (training.stepIndex >= training.steps.length - 1) return;
           training.stepIndex += 1;
@@ -2729,16 +2805,14 @@
         });
       }
     }
-
     function completeBeadsTraining(selectedJar) {
-      if(!session?.beadsTraining||session.beadsTraining.completed||!['A','B'].includes(selectedJar))return;
-      session.beadsTraining.selectedJar=selectedJar;
-      session.beadsTraining.isCorrect=selectedJar===(session.beadsTraining.targetJar||'A');
-      session.beadsTraining.stepsPresented=session.beadsTraining.stepIndex+1;
-      session.beadsTraining.completed=true;
-      session.beadsTraining.completedAt=new Date().toISOString();
-      session.beadsTraining.excludedFromAnalysis=true;
-      session.phase='beads_training';
+      if (!session?.beadsTraining || session.beadsTraining.completed || !['A','B'].includes(selectedJar)) return;
+      session.beadsTraining.selectedJar = selectedJar;
+      session.beadsTraining.stepsPresented = session.beadsTraining.stepIndex + 1;
+      session.beadsTraining.completed = true;
+      session.beadsTraining.completedAt = new Date().toISOString();
+      session.beadsTraining.excludedFromAnalysis = true;
+      session.phase = 'beads_training';
       updateAndSave();
       renderBeadsTrainingComplete();
     }
@@ -2747,26 +2821,18 @@
       if (!session?.beadsTraining?.completed) return renderBeadsTraining();
       setExperimentLayout(false);
       setQuestionnaireLayout(false);
-      const training = session.beadsTraining;
-      const selectedLabel = training.selectedJar === 'A' ? 'Банку А' : 'Банку Б';
-      const isCorrect = training.isCorrect === true;
-      const count = training.stepsPresented || (training.stepIndex + 1);
       app.innerHTML =
         '<section class="panel narrow beads-tutorial-complete">' +
           '<div class="beads-tutorial-kicker">ПРИМЕР ЗАВЕРШЁН</div>' +
-          '<h2>' + (isCorrect ? 'Верно! Вы выбрали нужную банку' : 'Не совсем. В этом примере была выбрана Банка А') + '</h2>' +
-          '<div class="beads-tutorial-result ' + (isCorrect ? 'is-correct' : 'is-incorrect') + '">' +
-            '<strong>' + (isCorrect ? '✓ Правильный выбор' : 'Ваш выбор не совпал с выбором компьютера') + '</strong>' +
-            '<span>Ваш ответ: ' + selectedLabel + '</span>' +
-            '<span>В учебной серии компьютер выбрал Банку А</span>' +
-          '</div>' +
-          '<p>Вы увидели ' + count + ' ' + (count === 1 ? 'бусину' : count < 5 ? 'бусины' : 'бусин') + ', оценили вероятность и самостоятельно решили, продолжить наблюдение или выбрать банку. Именно так устроена основная методика.</p>' +
-          '<p class="beads-tutorial-muted">В основном задании будет 6 серий. В каждой серии компьютер заранее выбирает одну банку. После каждой бусины вы обновляете оценку и самостоятельно решаете, продолжать или остановиться. Состав банок и их расположение могут меняться между сериями. Бусины возвращаются в ту же банку.</p>' +
-          '<div class="actions"><button class="btn btn-primary" id="beads-start-main">Перейти к заданию →</button></div>' +
+          '<h2>Вы завершили пример</h2>' +
+          '<p>Теперь переходим к самому исследованию. В основном задании будет шесть серий. После каждой бусины оценивайте вероятность выбора Банки А, а затем самостоятельно решайте, продолжить наблюдение или выбрать одну из банок.</p>' +
+          '<div class="beads-tutorial-choice"><strong>Пожалуйста, отнеситесь к исследованию внимательно и выполняйте задание самостоятельно.</strong></div>' +
+          '<p class="beads-tutorial-muted">Если вы забудете инструкцию, воспользуйтесь подсказкой «?» в правом верхнем углу экрана — она доступна во время основного задания.</p>' +
+          '<div class="actions"><button class="btn btn-primary" id="beads-start-main">Перейти к исследованию →</button></div>' +
         '</section>';
+      scrollBeadsTutorialToTop();
       document.getElementById('beads-start-main').addEventListener('click', startBeadsTask);
     }
-
     function startBeadsTask() {
       if(!session?.beadsTraining?.completed)return renderBeadsInstructions();
       session.beadsTask = {
@@ -2996,10 +3062,10 @@
         if (index > 0) {
           const currentOrder = record.compositionOrder || getJarCompositionOrder(plan, targetJar);
           if (previousOrder && currentOrder && previousOrder.join('|') !== currentOrder.join('|')) {
-            transitionMessages.push('Банки поменялись местами. Проверьте подписи А и Б.');
+            transitionMessages.push('Будьте внимательны: банки поменялись местами. Ориентируйтесь на подписи «А» и «Б».');
           }
           if (plan.majorPercent === 60 && BEADS_SERIES_PLAN[index - 1]?.majorPercent !== 60) {
-            transitionMessages.push('Соотношение бусин в банках изменилось. В этой серии — 60:40.');
+            transitionMessages.push('Будьте внимательны: соотношение бусин в банках изменилось. В этой серии — 60:40.');
           }
         }
         record.transitionNoticeShown = true;
@@ -3017,6 +3083,7 @@
             <div class="beads-progress">Серия ${plan.number} из 6 <span class="beads-ratio">· ${plan.ratio}</span></div>
             <div class="beads-progress-track"><div class="beads-progress-bar" style="width:${Math.round((plan.number - 1) / 6 * 100)}%"></div></div>
             ${session.testCode ? '<button class="btn btn-tonal random-answers-btn" id="beads-random-answers">Случайные ответы</button>' : ''}
+            ${beadsHelpMarkup()}
           </div>
           <div class="beads-source-note">Одна банка выбрана на всю серию</div>
           ${renderJarPair(plan, targetJar, variant, `series-${plan.number}`, previousOrder)}
@@ -3047,7 +3114,7 @@
         window.setTimeout(() => {
           transitionToast.classList.add('is-leaving');
           window.setTimeout(() => transitionToast.remove(), 350);
-        }, 4800);
+        }, 5800);
       }
 
       const slider = document.getElementById('beads-confidence');
@@ -3073,6 +3140,7 @@
         document.getElementById('beads-choose-b').addEventListener('click', () => chooseBeadsAction('B'));
         requestAnimationFrame(() => requestAnimationFrame(() => { beadsActionOnset = performance.now(); }));
       }
+      bindBeadsHelp();
       document.getElementById('beads-random-answers')?.addEventListener('click', generateRandomBeadsAnswers);
       if (resumed) {
         session.visibilityEvents.push({ type: 'beads_session_resumed', at: new Date().toISOString() });
