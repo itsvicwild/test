@@ -2407,8 +2407,8 @@
 
     function probabilityScaleBanksMarkup() {
       return '<div class="beads-scale-banks">' +
-        '<span class="beads-scale-bank beads-scale-bank-b"><span class="beads-scale-jar-icon" aria-hidden="true">▱</span><strong>Банка Б</strong><small>0%</small></span>' +
-        '<span class="beads-scale-bank beads-scale-bank-a"><span class="beads-scale-jar-icon" aria-hidden="true">▱</span><strong>Банка А</strong><small>100%</small></span>' +
+        '<span class="beads-scale-bank beads-scale-bank-b"><span class="beads-scale-jar-icon" aria-hidden="true">▱</span><strong>Банка Б</strong><small>P(A) = 0%</small></span>' +
+        '<span class="beads-scale-bank beads-scale-bank-a"><span class="beads-scale-jar-icon" aria-hidden="true">▱</span><strong>Банка А</strong><small>P(A) = 100%</small></span>' +
       '</div>';
     }
 
@@ -2440,8 +2440,8 @@
             <div class="beads-confidence">
               <label class="beads-confidence-label" for="training-confidence">Какова вероятность, что компьютер выбрал Банку А?</label>
               <div class="beads-probability-pair">
-                <span class="beads-probability-side">Банка А <output id="training-probability-a">${step.pendingProbabilityJarAPct ?? 50}%</output></span>
                 <span class="beads-probability-side">Банка Б <output id="training-probability-b">${100 - (step.pendingProbabilityJarAPct ?? 50)}%</output></span>
+                <span class="beads-probability-side">Банка А <output id="training-probability-a">${step.pendingProbabilityJarAPct ?? 50}%</output></span>
               </div>
               <div class="beads-slider-row"><input class="beads-slider" id="training-confidence" type="range" min="0" max="100" step="1" value="${step.pendingProbabilityJarAPct ?? 50}"></div>
               ${probabilityScaleBanksMarkup()}
@@ -2740,8 +2740,8 @@
             <div class="beads-confidence">
               <label class="beads-confidence-label" for="beads-confidence">Какова вероятность, что компьютер выбрал Банку А?</label>
               <div class="beads-probability-pair">
-                <span class="beads-probability-side">Банка А <output id="beads-probability-a">${step.pendingProbabilityJarAPct ?? 50}%</output></span>
                 <span class="beads-probability-side">Банка Б <output id="beads-probability-b">${100 - (step.pendingProbabilityJarAPct ?? 50)}%</output></span>
+                <span class="beads-probability-side">Банка А <output id="beads-probability-a">${step.pendingProbabilityJarAPct ?? 50}%</output></span>
               </div>
               <div class="beads-slider-row"><input class="beads-slider" id="beads-confidence" type="range" min="0" max="100" step="1" value="${step.pendingProbabilityJarAPct ?? 50}"></div>
               ${probabilityScaleBanksMarkup()}
